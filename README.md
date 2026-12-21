@@ -25,7 +25,15 @@ Settings administration requires `Authorization: Bearer <ASTERIA_ADMIN_TOKEN>`. 
 - Project owner: Andre de silva santos
 - Discord user ID: `1248686377483370556`
 
-Set `DISCORD_OWNER_USER_ID=1248686377483370556` only for future owner allowlisting or attribution. The repository does not currently include a Discord bot or webhook integration. A Discord user ID is not authentication; future integrations must verify signed interactions or OAuth identity server-side.
+Set `DISCORD_OWNER_USER_ID=1248686377483370556` only for future owner allowlisting or attribution. GitHub Actions currently provides outbound webhook notifications; this is not a Discord bot with inbound commands. A Discord user ID is not authentication; future interactive integrations must verify signed interactions or OAuth identity server-side.
+
+GitHub Actions can post development updates, desktop build status, releases, and the rules document to Discord. Configure these repository secrets (never commit webhook URLs):
+
+- `DISCORD_DEVLOG_WEBHOOK`
+- `DISCORD_RULES_WEBHOOK`
+- `DISCORD_RELEASES_WEBHOOK`
+
+The Discord notification workflow sends pushes to `main` to dev-log, published GitHub Releases and desktop build completions to releases, and can post [RULES.md](RULES.md) by manually running “Discord notifications” from Actions. Rotate/revoke the webhook URLs already shared outside secret storage, as any chat or pasted URL should be treated as exposed.
 
 ## Safety and security
 

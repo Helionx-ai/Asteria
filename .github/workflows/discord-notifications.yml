@@ -1,0 +1,31 @@
+name: Discord notifications
+
+on:
+  push:
+    branches:
+      - main
+  release:
+    types:
+      - published
+  workflow_run:
+    workflows:
+      - "Desktop installers"
+    types:
+      - completed
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Send Discord notification
+        env:
+          DISCORD_DEVLOG_WEBHOOK: ${{ secrets.DISCORD_DEVLOG_WEBHOOK }}
+          DISCORD_RELEASES_WEBHOOK: ${{ secrets.DISCORD_RELEASES_WEBHOOK }}
+          DISCORD_RULES_WEBHOOK: ${{ secrets.DISCORD_RULES_WEBHOOK }}
+        run: python3 scripts/discord_notify.py
