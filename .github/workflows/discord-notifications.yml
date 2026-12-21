@@ -13,6 +13,12 @@ on:
     types:
       - completed
   workflow_dispatch:
+    inputs:
+      include_roadmap:
+        description: "Attach roadmap image for its one-time rules post"
+        required: true
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -28,4 +34,5 @@ jobs:
           DISCORD_DEVLOG_WEBHOOK: ${{ secrets.DISCORD_DEVLOG_WEBHOOK }}
           DISCORD_RELEASES_WEBHOOK: ${{ secrets.DISCORD_RELEASES_WEBHOOK }}
           DISCORD_RULES_WEBHOOK: ${{ secrets.DISCORD_RULES_WEBHOOK }}
+          INCLUDE_ROADMAP: ${{ inputs.include_roadmap }}
         run: python3 scripts/discord_notify.py

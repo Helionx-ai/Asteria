@@ -5,11 +5,40 @@ import urllib.request
 from pathlib import Path
 
 
+USERNAME = "Helionx"
+
+
 def post(webhook: str, payload: dict) -> None:
+    payload["username"] = USERNAME
     request = urllib.request.Request(
         webhook,
         data=json.dumps(payload).encode("utf-8"),
         headers={"Content-Type": "application/json", "User-Agent": "Helionx-Asteria-Actions"},
+        method="POST",
+    )
+    with urllib.request.urlopen(request, timeout=20) as response:
+        if response.status >= 300:
+            raise RuntimeError(f"Discord webhook returned {response.status}")
+
+
+def post_with_roadmap(webhook: str, payload: dict) -> None:
+    payload["username"] = USERNAME
+    image = Path("roadmap.png")
+    if not image.exists():
+        raise RuntimeError("roadmap.png is missing")
+    boundary = "----HelionxAsteriaRoadmap"
+    body = (
+        f"--{boundary}\r\n"
+        "Content-Disposition: form-data; name=\"payload_json\"\r\n\r\n"
+        f"{json.dumps(payload)}\r\n"
+        f"--{boundary}\r\n"
+        "Content-Disposition: form-data; name=\"files[0]\"; filename=\"roadmap.png\"\r\n"
+        "Content-Type: image/png\r\n\r\n"
+    ).encode("utf-8") + image.read_bytes() + f"\r\n--{boundary}--\r\n".encode("utf-8")
+    request = urllib.request.Request(
+        webhook,
+        data=body,
+        headers={"Content-Type": f"multipart/form-data; boundary={boundary}", "User-Agent": "Helionx-Asteria-Actions"},
         method="POST",
     )
     with urllib.request.urlopen(request, timeout=20) as response:
@@ -39,6 +68,7 @@ def devlog(event: dict) -> tuple[str, dict]:
     message = head_commit.get("message") or "New push to main"
     url = head_commit.get("url") or f"https://github.com/{repository}/commit/{os.environ.get('GITHUB_SHA', '')}"
     payload = {
+        "content": "Asteria development update",
         "embeds": [{
             "title": "Asteria development update",
             "description": message[:3500],
@@ -56,6 +86,7 @@ def release(event: dict) -> tuple[str, dict]:
     tag = release_data.get("tag_name") or ""
     body = release_data.get("body") or "A new Asteria release is available."
     payload = {
+        "content": "Asteria release notification",
         "embeds": [{
             "title": title,
             "description": body[:3500],
@@ -71,6 +102,7 @@ def build_completion(event: dict) -> tuple[str, dict]:
     run = event.get("workflow_run") or {}
     conclusion = run.get("conclusion") or "unknown"
     payload = {
+        "content": "Asteria desktop build update",
         "embeds": [{
             "title": "Asteria desktop build completed",
             "description": f"Desktop installer workflow concluded: **{conclusion}**.",
@@ -86,12 +118,20 @@ def rules() -> tuple[str, dict]:
     rules_path = Path("RULES.md")
     text = rules_path.read_text(encoding="utf-8") if rules_path.exists() else "No rules file found."
     payload = {
+        "content": "Helionx / Asteria community rules and project guidelines",
         "embeds": [{
             "title": "Helionx / Asteria community rules",
-            "description": text[:4096],
+            "description": text[:3800],
             "color": 0xFEE75C,
         }]
     }
+    if os.environ.get("INCLUDE_ROADMAP") == "true":
+        payload["embeds"].append({
+            "title": "Asteria roadmap",
+            "description": "One-time roadmap overview.",
+            "image": {"url": "attachment://roadmap.png"},
+            "color": 0x5865F2,
+        })
     return required_webhook("DISCORD_RULES_WEBHOOK"), payload
 
 
@@ -109,7 +149,10 @@ try:
         webhook, payload = rules()
     else:
         raise RuntimeError(f"Unsupported event: {event_name}")
-    post(webhook, payload)
+    if event_name == "workflow_dispatch" and os.environ.get("INCLUDE_ROADMAP") == "true":
+        post_with_roadmap(webhook, payload)
+    else:
+        post(webhook, payload)
 except Exception as error:
     print(f"Discord notification failed: {error}", file=sys.stderr)
     raise
