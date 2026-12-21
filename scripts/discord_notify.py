@@ -70,10 +70,7 @@ def read_event() -> dict:
 
 
 def required_webhook(name: str) -> str:
-    webhook = os.environ.get(name)
-    if not webhook:
-        raise RuntimeError(f"Missing GitHub repository secret {name}")
-    return webhook
+    return os.environ.get(name, "")
 
 
 def devlog(event: dict) -> tuple[str, dict]:
@@ -164,6 +161,9 @@ try:
         webhook, payload = rules()
     else:
         raise RuntimeError(f"Unsupported event: {event_name}")
+    if not webhook:
+        print(f"Discord notification skipped: required webhook secret is not configured", file=sys.stderr)
+        raise SystemExit(0)
     if event_name == "workflow_dispatch" and os.environ.get("INCLUDE_ROADMAP") == "true":
         post_with_roadmap(webhook, payload)
     else:
