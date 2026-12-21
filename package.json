@@ -2,10 +2,15 @@
   "name": "026f8356-f017-4810-b7d0-502cb0c4417e",
   "version": "0.1.0",
   "private": true,
+  "description": "Asteria — Helionx local character chat application",
+  "author": "Helionx",
+  "license": "UNLICENSED",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "desktop": "npm run build && electron electron/main.cjs",
+    "dist": "npm run build && electron-builder",
     "test": "tsx --test tests/*.test.ts",
     "lint": "eslint",
     "check": "npm run lint && npm run test",
@@ -28,10 +33,42 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "electron": "^39.2.7",
+    "electron-builder": "^26.0.12",
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
     "tailwindcss": "4.3.3",
     "tsx": "^4.23.16",
     "typescript": "^5"
+  },
+  "main": "electron/main.cjs",
+  "build": {
+    "appId": "ai.helionx.asteria",
+    "productName": "Asteria",
+    "asar": false,
+    "directories": {
+      "output": "dist-desktop"
+    },
+    "files": [
+      "electron/**/*",
+      ".next/**/*",
+      "public/**/*",
+      "node_modules/**/*",
+      "package.json",
+      ".env.local.example"
+    ],
+    "npmRebuild": true,
+    "artifactName": "Asteria-${version}-${os}-${arch}.${ext}",
+    "win": {
+      "target": ["nsis"]
+    },
+    "linux": {
+      "target": ["deb"],
+      "category": "Utility"
+    },
+    "mac": {
+      "target": ["dmg"],
+      "category": "public.app-category.utilities"
+    }
   }
 }

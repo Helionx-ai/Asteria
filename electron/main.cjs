@@ -1,0 +1,80 @@
+/* eslint-disable @typescript-eslint/no-require-imports */
+const { app, BrowserWindow, shell } = require("electron");
+const { spawn } = require("node:child_process");
+const fs = require("node:fs");
+const http = require("node:http");
+const path = require("node:path");
+
+const port = Number(process.env.ASTERIA_PORT || 4317);
+let server = null;
+let window = null;
+
+function appRoot() {
+  return app.isPackaged ? path.join(process.resourcesPath, "app") : app.getAppPath();
+}
+
+function waitForServer(attempt = 0) {
+  const request = http.get({ hostname: "127.0.0.1", port, path: "/api/health", timeout: 1000 }, (response) => {
+    response.resume();
+    if (response.statusCode && response.statusCode < 500) createWindow();
+    else retry(attempt);
+  });
+  request.on("timeout", () => request.destroy());
+  request.on("error", () => retry(attempt));
+}
+
+function retry(attempt) {
+  if (attempt > 60) {
+    app.quit();
+    return;
+  }
+  setTimeout(() => waitForServer(attempt + 1), 250);
+}
+
+function startServer() {
+  const root = appRoot();
+  const userData = app.getPath("userData");
+  fs.mkdirSync(path.join(userData, "media"), { recursive: true });
+  const environment = {
+    ...process.env,
+    ELECTRON_RUN_AS_NODE: "1",
+    PORT: String(port),
+    DATABASE_URL: path.join(userData, "Asteria", "local.db"),
+    MEDIA_ROOT: path.join(userData, "media"),
+  };
+  const nextBin = path.join(root, "node_modules", "next", "dist", "bin", "next");
+  server = spawn(process.execPath, [nextBin, "start", "-p", String(port)], {
+    cwd: root,
+    env: environment,
+    stdio: "ignore",
+  });
+  server.on("exit", () => {
+    if (!app.isQuiting) app.quit();
+  });
+  waitForServer();
+}
+
+function createWindow() {
+  if (window) {
+    window.focus();
+    return;
+  }
+  window = new BrowserWindow({
+    width: 1280,
+    height: 800,
+    minWidth: 960,
+    minHeight: 640,
+    backgroundColor: "#0c0c11",
+    webPreferences: { contextIsolation: true, nodeIntegration: false },
+  });
+  window.loadURL(`http://127.0.0.1:${port}`);
+  window.webContents.setWindowOpenHandler(({ url }) => {
+    shell.openExternal(url);
+    return { action: "deny" };
+  });
+  window.on("closed", () => { window = null; });
+}
+
+app.whenReady().then(startServer);
+app.on("window-all-closed", () => app.quit());
+app.on("before-quit", () => { app.isQuiting = true; if (server) server.kill(); });

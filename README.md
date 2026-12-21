@@ -35,20 +35,18 @@ Current hardening includes settings-route authorization, API-key redaction, and 
 
 Do not share `.env.local`, provider credentials, or imported untrusted content. Keep dependencies and Node.js updated and run `npm audit` as part of release checks.
 
-## Cross-platform builds
+## Desktop releases
 
-A GitHub Actions workflow builds Asteria on Windows, Linux, and macOS for tagged releases. These are **platform-specific Node.js application packages**, not native desktop installers.
+A GitHub Actions workflow builds native Electron desktop installers on Windows, Linux, and macOS for tagged releases:
 
-- `asteria-windows-<tag>.tar.gz`
-- `asteria-linux-<tag>.tar.gz`
-- `asteria-macos-<tag>.tar.gz`
+- Windows NSIS installer (`.exe`)
+- Linux Debian package (`.deb`)
+- macOS disk image (`.dmg`)
 
 To publish them:
 
 1. Push a version tag, for example `git tag v0.1.0 && git push origin v0.1.0`.
-2. GitHub Actions creates the GitHub Release and attaches each platform archive.
-
-Native `.exe`, `.dmg`, `.AppImage`, or `.deb` installers require adding and configuring a desktop wrapper such as Electron or Tauri.
+2. GitHub Actions creates the GitHub Release and attaches each platform installer.
 
 ## Verification
 

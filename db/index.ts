@@ -3,9 +3,16 @@ import fs from "node:fs";
 import path from "node:path";
 
 const databaseUrl = process.env.DATABASE_URL || "./data/local.db";
-const databasePath = path.resolve(process.cwd(), databaseUrl);
+const databasePath = path.isAbsolute(databaseUrl)
+  ? databaseUrl
+  : path.resolve(process.cwd(), databaseUrl);
 fs.mkdirSync(path.dirname(databasePath), { recursive: true });
-for (const dir of ["data","public/avatars","public/cards","public/scenarios"]) fs.mkdirSync(path.resolve(process.cwd(),dir),{recursive:true});
+const mediaRoot = process.env.MEDIA_ROOT
+  ? (path.isAbsolute(process.env.MEDIA_ROOT) ? process.env.MEDIA_ROOT : path.resolve(process.cwd(), process.env.MEDIA_ROOT))
+  : path.resolve(process.cwd(), "public");
+for (const dir of ["data", path.join(mediaRoot, "avatars"), path.join(mediaRoot, "cards"), path.join(mediaRoot, "scenarios")]) {
+  fs.mkdirSync(dir,{recursive:true});
+}
 
 const db = new Database(databasePath);
 db.pragma("journal_mode = WAL");

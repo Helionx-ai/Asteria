@@ -1,4 +1,4 @@
-name: Cross-platform builds
+name: Desktop installers
 
 on:
   push:
@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   build:
-    name: Build (${{ matrix.os-name }})
+    name: Build ${{ matrix.os-name }}
     runs-on: ${{ matrix.runner }}
     strategy:
       fail-fast: false
@@ -19,10 +19,16 @@ jobs:
         include:
           - runner: ubuntu-latest
             os-name: linux
+            target: deb
+            artifact: "*.deb"
           - runner: windows-latest
             os-name: windows
+            target: nsis
+            artifact: "*.exe"
           - runner: macos-latest
             os-name: macos
+            target: dmg
+            artifact: "*.dmg"
 
     steps:
       - uses: actions/checkout@v4
@@ -36,21 +42,14 @@ jobs:
 
       - run: npm run verify
 
-      - name: Create platform package
-        shell: bash
-        run: |
-          rm -rf release-package
-          mkdir -p release-package
-          cp -R .next public release-package/
-          cp package.json package-lock.json .env.local.example release-package/
-          cp -R node_modules release-package/
-          tar -czf "asteria-${{ matrix.os-name }}-${GITHUB_REF_NAME:-manual}.tar.gz" -C release-package .
+      - name: Build desktop installer
+        run: npx electron-builder --${{ matrix.target }} --publish never
 
-      - name: Upload workflow artifact
+      - name: Upload installer
         uses: actions/upload-artifact@v4
         with:
           name: asteria-${{ matrix.os-name }}
-          path: asteria-${{ matrix.os-name }}-*.tar.gz
+          path: dist-desktop/${{ matrix.artifact }}
           if-no-files-found: error
 
   release:
@@ -59,7 +58,7 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     steps:
-      - name: Download build packages
+      - name: Download installers
         uses: actions/download-artifact@v4
         with:
           path: release-assets
@@ -68,4 +67,7 @@ jobs:
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          files: release-assets/*.tar.gz
+          files: |
+            release-assets/**/*.exe
+            release-assets/**/*.deb
+            release-assets/**/*.dmg
