@@ -1,66 +1,122 @@
 # Asteria
 
-_By [Helionx](https://github.com/Helionx-ai)_
+[Helionx](https://github.com/Helionx-ai) · Local-first character chat software
 
-A local-first Next.js character chat foundation backed by SQLite, with configurable Ollama or OpenAI-compatible LLM endpoints.
+Asteria is a private, local-first character chat application built with Next.js, SQLite, and Electron. It supports Ollama and OpenAI-compatible language model endpoints so users can manage characters and conversations on their own systems.
 
-## Local development
+## Platform support
 
-1. Copy `.env.local.example` to `.env.local`, if present.
-2. Set a strong `ASTERIA_ADMIN_TOKEN`.
-3. Run `npm install`.
-4. Run `npm run dev`.
-5. Open `http://localhost:3000`.
+| Platform | Distribution | Status |
+| --- | --- | --- |
+| Windows | NSIS installer (`.exe`) | Desktop release |
+| Debian-based Linux | Debian package (`.deb`) | Desktop release |
+| macOS | Disk image (`.dmg`) | Desktop release |
 
-The first boot creates `data/local.db`, seeds a persona, a sample character, and three scenario cards, and creates media directories.
+Desktop binaries are distributed through GitHub Releases. Release artifacts are unsigned unless signing credentials are configured.
 
-## LLM configuration
+## Features
 
-Configure settings in the `llm` app setting or through `PUT /api/settings`. Ollama defaults to `http://localhost:11434`; OpenAI-compatible base URLs should include `/v1` when required.
+- Local character discovery and conversation workflows
+- SQLite-backed personas, chats, characters, lorebooks, and scenarios
+- Ollama and OpenAI-compatible LLM endpoint support
+- Local-first desktop packaging for Windows, Linux, and macOS
+- Electron desktop shell with Next.js application services
 
-Settings administration requires `Authorization: Bearer <ASTERIA_ADMIN_TOKEN>`. Keep `ASTERIA_ADMIN_TOKEN`, LLM credentials, and `.env.local` server-side and out of source control.
+## Getting started
 
-## Project ownership and Discord
+### Prerequisites
 
-- Project owner: Andre de silva santos
-- Discord user ID: `1248686377483370556`
+- Node.js 20 or later
+- npm
+- Ollama or an OpenAI-compatible LLM endpoint, if LLM access is required
 
-Set `DISCORD_OWNER_USER_ID=1248686377483370556` only for future owner allowlisting or attribution. GitHub Actions currently provides outbound webhook notifications; this is not a Discord bot with inbound commands. A Discord user ID is not authentication; future interactive integrations must verify signed interactions or OAuth identity server-side.
+### Local development
 
-GitHub Actions can post development updates, desktop build status, releases, and the rules document to Discord. Configure these repository secrets (never commit webhook URLs):
+```bash
+npm ci
+cp .env.local.example .env.local
+npm run dev
+```
 
-- `DISCORD_DEVLOG_WEBHOOK`
-- `DISCORD_RULES_WEBHOOK`
-- `DISCORD_RELEASES_WEBHOOK`
+Open `http://localhost:3000`. Bind development services to loopback unless remote access is explicitly intended.
 
-The Discord notification workflow sends pushes to `main` to dev-log, published GitHub Releases and desktop build completions to releases, and can post [RULES.md](RULES.md) by manually running “Discord notifications” from Actions. Rotate/revoke the webhook URLs already shared outside secret storage, as any chat or pasted URL should be treated as exposed.
+The first application start initializes the local SQLite database and creates required local media directories.
 
-## Safety and security
+### Desktop development
 
-Asteria is intended for a trusted local environment and is not yet a public or multi-user security boundary. Bind development/preview servers to loopback unless remote access is deliberately required, and do not expose settings or SQLite-backed routes publicly.
+```bash
+npm run build
+npm run desktop
+```
 
-Current hardening includes settings-route authorization, API-key redaction, and LLM host allowlisting. Remaining work includes DNS rebinding/private-address protection, CSRF and request limits, and expanded API security tests. See [ROADMAP.md](ROADMAP.md).
+Native dependencies are rebuilt for Electron through the configured Electron Builder postinstall flow.
 
-Do not share `.env.local`, provider credentials, or imported untrusted content. Keep dependencies and Node.js updated and run `npm audit` as part of release checks.
+## Configuration
+
+Copy `.env.local.example` to `.env.local` and configure the options required for the local environment.
+
+| Variable | Purpose |
+| --- | --- |
+| `DATABASE_URL` | SQLite database path |
+| `OLLAMA_BASE_URL` | Ollama endpoint |
+| `OPENAI_COMPAT_BASE_URL` | OpenAI-compatible endpoint |
+| `ASTERIA_ADMIN_TOKEN` | Settings administration bearer token |
+| `ASTERIA_LLM_ALLOWED_HOSTS` | Approved LLM hosts |
+| `MEDIA_ROOT` | Local media root |
+
+Provider credentials and application secrets must remain in `.env.local` or an approved secret-management system and must not be committed.
+
+LLM settings can be administered through `PUT /api/settings` using `Authorization: Bearer <ASTERIA_ADMIN_TOKEN>`. API keys should be treated as server-only secrets and redacted from settings responses.
+
+## Security
+
+Asteria is intended for trusted local use and should not be considered a public or multi-user security boundary without further hardening.
+
+- Keep services bound to loopback unless remote access is deliberately designed and secured.
+- Do not expose SQLite, settings, or LLM administration routes to untrusted networks.
+- Restrict LLM destinations and validate outbound addresses.
+- Review imported character cards and lorebooks as untrusted content.
+- Report suspected vulnerabilities privately to Helionx rather than publishing an active exploit.
+
+Current hardening, known remaining work, and future security priorities are tracked in [ROADMAP.md](ROADMAP.md).
 
 ## Desktop releases
 
-A GitHub Actions workflow builds native Electron desktop installers on Windows, Linux, and macOS for tagged releases:
+Desktop installers are produced for `v*` tags by GitHub Actions. A tag should use semantic version format, for example:
 
-- Windows NSIS installer (`.exe`)
-- Linux Debian package (`.deb`)
-- macOS disk image (`.dmg`)
+```bash
+git tag v0.1.0
+git push origin v0.1.0
+```
 
-To publish them:
+The workflow builds and publishes unsigned platform artifacts to the GitHub Release. macOS and Windows signing require organization-managed certificates and repository secrets.
 
-1. Push a version tag, for example `git tag v0.1.0 && git push origin v0.1.0`.
-2. GitHub Actions creates the GitHub Release and attaches each platform installer.
+## Development
 
-## Verification
+### Quality checks
 
-- `npm run build`
-- `npm test`
-- `npm run lint`
-- `npm audit`
-- Start Ollama and call `GET /api/llm/models`.
-- Open a character and verify `/api/chats/[id]/generate` streams SSE tokens.
+```bash
+npm run verify
+npm run lint
+npm test
+npm run build
+```
+
+### Contributing
+
+Contributions should be focused, reproducible, and documented. Before opening a pull request:
+
+- Run relevant tests and quality checks.
+- Avoid committing `.env.local`, credentials, generated secrets, or local databases.
+- Include release or migration considerations for schema changes.
+- Follow the project [community guidelines](RULES.md).
+
+Architecture and product plans are maintained in [ROADMAP.md](ROADMAP.md).
+
+## Community and project operations
+
+Community guidelines are documented in [RULES.md](RULES.md). Discord webhook credentials and other integration secrets must remain outside source control and be configured in GitHub Actions or local environment files.
+
+## License
+
+License information will be published by Helionx before external distribution.
