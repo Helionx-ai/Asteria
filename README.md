@@ -1,6 +1,6 @@
 # Asteria
 
-<p align="left"><img src="./public/asteria-brand.png" alt="Asteria" width="180"></p>
+<p align="left"><img src="./public/asteria-horizontal.png" alt="Asteria" width="260"></p>
 
 [Helionx](https://github.com/Helionx-ai) · Local-first character chat software
 

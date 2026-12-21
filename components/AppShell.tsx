@@ -32,7 +32,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       <header className={`topbar${desktop ? " desktop-frame" : ""}`}>
         <div className="topbar-inner drag-region">
           <Link href="/" className="brand no-drag" aria-label="Asteria home">
-            <Image className="brand-asset" src="/asteria-brand.png" width={118} height={48} alt="" priority />
+            <Image className="brand-asset" src="/asteria-horizontal.png" width={118} height={48} alt="" priority />
           </Link>
 
           <nav className="desktop-nav no-drag" aria-label="Primary navigation">

@@ -51,6 +51,7 @@
   "build": {
     "appId": "ai.helionx.asteria",
     "productName": "Asteria",
+    "icon": "public/asteria-app-icon.png",
     "asar": false,
     "directories": {
       "output": "dist-desktop"

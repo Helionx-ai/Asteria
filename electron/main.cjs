@@ -79,6 +79,7 @@ function createWindow() {
     titleBarStyle: process.platform === "darwin" ? "hiddenInset" : "hidden",
     autoHideMenuBar: true,
     backgroundColor: "#0c0c11",
+    icon: path.join(appRoot(), "public", "asteria-app-icon.png"),
     webPreferences: {
       contextIsolation: true,
       nodeIntegration: false,

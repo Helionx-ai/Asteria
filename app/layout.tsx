@@ -6,7 +6,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "Asteria — Local Character Studio",
   description: "A private, local-first character chat platform",
-  icons: { icon: "/asteria-brand.png" },
+  icons: { icon: "/asteria-app-icon.png" },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
