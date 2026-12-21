@@ -2,24 +2,27 @@ import Database from "better-sqlite3";
 import fs from "node:fs";
 import path from "node:path";
 
-const databaseUrl = process.env.DATABASE_URL || "./data/local.db";
-const databasePath = path.isAbsolute(databaseUrl)
-  ? databaseUrl
-  : path.resolve(process.cwd(), databaseUrl);
-fs.mkdirSync(path.dirname(databasePath), { recursive: true });
-const mediaRoot = process.env.MEDIA_ROOT
-  ? (path.isAbsolute(process.env.MEDIA_ROOT) ? process.env.MEDIA_ROOT : path.resolve(process.cwd(), process.env.MEDIA_ROOT))
-  : path.resolve(process.cwd(), "public");
-for (const dir of ["data", path.join(mediaRoot, "avatars"), path.join(mediaRoot, "cards"), path.join(mediaRoot, "scenarios")]) {
-  fs.mkdirSync(dir,{recursive:true});
-}
+let database: Database.Database | undefined;
 
-const db = new Database(databasePath);
-db.pragma("journal_mode = WAL");
-db.pragma("foreign_keys = ON");
-db.pragma("busy_timeout = 5000");
+function getDatabase(): Database.Database {
+  if (database) return database;
 
-db.exec(`
+  const databaseUrl = process.env.DATABASE_URL || "./data/local.db";
+  const databasePath = path.isAbsolute(databaseUrl)
+    ? databaseUrl
+    : path.resolve(/*turbopackIgnore: true*/ process.cwd(), databaseUrl);
+  fs.mkdirSync(path.dirname(databasePath), { recursive: true });
+  const mediaRoot = path.join(/*turbopackIgnore: true*/ process.cwd(), "data", "media");
+  for (const dir of ["data", path.join(mediaRoot, "avatars"), path.join(mediaRoot, "cards"), path.join(mediaRoot, "scenarios")]) {
+    fs.mkdirSync(dir,{recursive:true});
+  }
+
+  database = new Database(databasePath);
+  database.pragma("journal_mode = WAL");
+  database.pragma("foreign_keys = ON");
+  database.pragma("busy_timeout = 5000");
+
+  database.exec(`
 CREATE TABLE IF NOT EXISTS personas (
   id TEXT PRIMARY KEY, name TEXT NOT NULL, avatar_path TEXT, description TEXT NOT NULL DEFAULT '',
   is_default INTEGER NOT NULL DEFAULT 0
@@ -69,21 +72,32 @@ CREATE TABLE IF NOT EXISTS app_settings (
 );
 `);
 
-const personaCount = (db.prepare("SELECT COUNT(*) AS c FROM personas").get() as {c:number}).c;
-if (!personaCount) db.prepare("INSERT INTO personas (id,name,description,is_default) VALUES (?,?,?,?)")
+const personaCount = (database.prepare("SELECT COUNT(*) AS c FROM personas").get() as {c:number}).c;
+if (!personaCount) database.prepare("INSERT INTO personas (id,name,description,is_default) VALUES (?,?,?,?)")
   .run("default-persona","You","The default local player persona.",1);
-const scenarioCount = (db.prepare("SELECT COUNT(*) AS c FROM scenario_cards").get() as {c:number}).c;
+const scenarioCount = (database.prepare("SELECT COUNT(*) AS c FROM scenario_cards").get() as {c:number}).c;
 if (!scenarioCount) {
   const now=Date.now();
-  const insert=db.prepare(`INSERT INTO scenario_cards (id,name,author,summary,cover_image,sensory_profile,tag_modifiers,default_non_human_fallback,world_lorebook,recommended_samplers,created_at) VALUES (?,?,?,?,NULL,?,?,?,NULL,NULL,?)`);
+  const insert=database.prepare(`INSERT INTO scenario_cards (id,name,author,summary,cover_image,sensory_profile,tag_modifiers,default_non_human_fallback,world_lorebook,recommended_samplers,created_at) VALUES (?,?,?,?,NULL,?,?,?,NULL,NULL,?)`);
   for (const [id,name,summary,senses] of [
     ["sunken-neon","The Sunken Neon Black Market","Cyberpunk subterranean bazaar.","UV stalls pulse through humid haze, ozone bites the air, and damp heat clings to every surface."],
     ["moonlight-cathedral","The Cursed Moonlight Cathedral","A hallowed ruined abbey.","Silver incense drifts through broken stone beneath a lunar rift."],
     ["clockwork-conservatory","The Clockwork Conservatory at Midnight","A shifting glass observatory.","Brass steam curls around night blooms while gravity quietly changes direction."],
   ]) insert.run(id,name,"Local",summary,JSON.stringify({sight:senses,sound:"",smell:"",feel:"",atmosphere_behavior:""}),JSON.stringify([]),"Unmapped supernatural traits remain sensitive to the world's environmental stimuli.",now);
 }
-const characterCount=(db.prepare("SELECT COUNT(*) AS c FROM characters").get() as {c:number}).c;
-if (!characterCount) db.prepare(`INSERT INTO characters (id,source,spec_version,name,nickname,avatar_path,description,personality,scenario,first_mes,alternate_greetings,group_only_greetings,mes_example,system_prompt,post_history_instructions,creator_notes,tags,character_book,assets,extensions,is_favorite,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`)
+const characterCount=(database.prepare("SELECT COUNT(*) AS c FROM characters").get() as {c:number}).c;
+if (!characterCount) database.prepare(`INSERT INTO characters (id,source,spec_version,name,nickname,avatar_path,description,personality,scenario,first_mes,alternate_greetings,group_only_greetings,mes_example,system_prompt,post_history_instructions,creator_notes,tags,character_book,assets,extensions,is_favorite,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`)
   .run("seed-character","local","v2","Nova",null,"","A calm cartographer from the neon undercity.","Observant, dry-witted, and quietly hopeful.","A rain-slick market beneath the city.","The bazaar lights flicker on as Nova notices you.","[]","[]","","You are Nova. Speak naturally and remain in character.","","A seed character for first-run use.","[\"android\",\"sci-fi\"]",null,"[]","{}",0,Date.now());
 
-export default db;
+  return database;
+}
+
+const dbProxy = new Proxy({} as Database.Database, {
+  get(_target, property) {
+    const db = getDatabase();
+    const value = Reflect.get(db, property, db);
+    return typeof value === "function" ? value.bind(db) : value;
+  },
+});
+
+export default dbProxy;

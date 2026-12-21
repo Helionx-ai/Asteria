@@ -6,7 +6,7 @@ export async function GET() {
   try {
     db.prepare("SELECT 1").get();
     return NextResponse.json({ok:true,database:"connected"});
-  } catch (error) {
+  } catch {
     return NextResponse.json({ok:false,error:"Database unavailable"}, {status:503});
   }
 }

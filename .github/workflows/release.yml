@@ -25,7 +25,7 @@ jobs:
             builder_args: --win nsis
           - name: Linux
             os: ubuntu-latest
-            builder_args: --linux deb AppImage
+            builder_args: --linux deb
           - name: macOS
             os: macos-latest
             builder_args: --mac dmg
@@ -47,3 +47,27 @@ jobs:
       - name: Build and publish desktop installer
         shell: bash
         run: npx electron-builder ${{ matrix.builder_args }} --publish always
+
+  release-notes:
+    name: Describe GitHub release
+    needs: build
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - name: Update release title and notes
+        shell: bash
+        run: |
+          gh release edit "${GITHUB_REF_NAME}" \
+            --repo "${GITHUB_REPOSITORY}" \
+            --title "Asteria ${GITHUB_REF_NAME} — Helionx" \
+            --notes "Asteria ${GITHUB_REF_NAME} by Helionx
+
+A local-first character chat foundation with SQLite persistence and configurable Ollama and OpenAI-compatible LLM support.
+
+Downloads:
+- Windows: .exe (NSIS)
+- Linux: .deb (Debian, Ubuntu, Linux Mint)
+- macOS: .dmg
+
+These unsigned desktop builds are provided for evaluation and local use."

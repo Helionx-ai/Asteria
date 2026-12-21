@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import Image from "next/image";
 import { ArrowRight, MessageCircle, Search, SlidersHorizontal, Sparkles } from "lucide-react";
 
 type Character = {
@@ -119,7 +120,7 @@ export default function Home() {
                 <article className="character-card" key={character.id}>
                   <div className={`portrait portrait-${index % 4}`}>
                     {character.avatar_path ? (
-                      <img src={character.avatar_path} alt="" loading="lazy" />
+                      <Image src={character.avatar_path} alt="" fill sizes="(max-width: 700px) 100vw, (max-width: 900px) 50vw, 33vw" />
                     ) : (
                       <div className="portrait-monogram">{character.name.slice(0, 1).toUpperCase()}</div>
                     )}
