@@ -57,16 +57,24 @@ jobs:
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       RELEASE_NOTES: |
-        Asteria ${{ github.ref_name }} by Helionx
+        ## Asteria ${{ github.ref_name }}
 
-        A local-first character chat foundation with SQLite persistence and configurable Ollama and OpenAI-compatible LLM support.
+        This release includes desktop packaging updates, stability improvements, and fixes for the Asteria local character chat experience.
 
-        Downloads:
-        - Windows: .exe (NSIS)
-        - Linux: .deb (Debian, Ubuntu, Linux Mint)
-        - macOS: .dmg
+        Asteria is a local-first application with SQLite persistence and configurable Ollama and OpenAI-compatible LLM support.
 
-        These unsigned desktop builds are provided for evaluation and local use.
+        ## Downloads
+
+        - Windows: `.exe` (NSIS)
+        - Linux: `.deb` (Debian, Ubuntu, Linux Mint)
+        - macOS: `.dmg`
+
+        ## Platform notes
+
+        - Builds are unsigned unless signing credentials are configured.
+        - Keep desktop builds and local data in a trusted environment.
+        - Review release artifacts for your platform before installation.
+
     steps:
       - name: Update release title and notes
         run: gh release edit "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --title "Asteria $GITHUB_REF_NAME — Helionx" --notes "$RELEASE_NOTES"

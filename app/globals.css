@@ -49,6 +49,7 @@ a { color: inherit; text-decoration: none; }
 }
 
 .brand { display: inline-flex; align-items: center; gap: 10px; font-family: Georgia, serif; font-size: 21px; letter-spacing: -.02em; }
+.brand-asset { width: 118px; height: 48px; object-fit: cover; object-position: left center; }
 .brand-mark { width: 29px; height: 29px; display: grid; place-items: center; border: 1px solid rgba(255,192,173,.55); border-radius: 50% 50% 46% 54%; color: var(--accent-bright); font-size: 16px; transform: rotate(-8deg); }
 .brand-mark::first-letter { transform: rotate(8deg); }
 

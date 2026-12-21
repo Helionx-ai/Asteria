@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import {
   BookOpen,
@@ -31,8 +32,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       <header className={`topbar${desktop ? " desktop-frame" : ""}`}>
         <div className="topbar-inner drag-region">
           <Link href="/" className="brand no-drag" aria-label="Asteria home">
-            <span className="brand-mark" aria-hidden="true">A</span>
-            <span>Asteria</span>
+            <Image className="brand-asset" src="/asteria-brand.png" width={118} height={48} alt="" priority />
           </Link>
 
           <nav className="desktop-nav no-drag" aria-label="Primary navigation">
