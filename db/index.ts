@@ -1,11 +1,35 @@
-import Database from "better-sqlite3";
 import fs from "node:fs";
 import path from "node:path";
 
-let database: Database.Database | undefined;
+type BetterSqlite3Database = InstanceType<typeof import("better-sqlite3")>;
+type BetterSqlite3Constructor = typeof import("better-sqlite3");
+let DatabaseConstructor: BetterSqlite3Constructor | undefined;
+let database: BetterSqlite3Database | undefined;
 
-function getDatabase(): Database.Database {
+function getDatabase(): BetterSqlite3Database {
+  if (process.env.NEXT_PHASE === "phase-production-build") {
+    return new Proxy({} as BetterSqlite3Database, {
+      get(_target, property) {
+        if (property === "prepare") {
+          return () => ({
+            all: () => [],
+            get: () => undefined,
+            run: () => ({changes: 0, lastInsertRowid: 0}),
+            pluck: () => ({get: () => undefined}),
+          });
+        }
+        return undefined;
+      },
+    });
+  }
   if (database) return database;
+
+  if (!DatabaseConstructor) {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    DatabaseConstructor = require("better-sqlite3");
+  }
+  const SqliteDatabase = DatabaseConstructor;
+  if (!SqliteDatabase) throw new Error("SQLite driver unavailable");
 
   const databaseUrl = process.env.DATABASE_URL || "./data/local.db";
   const databasePath = path.isAbsolute(databaseUrl)
@@ -17,12 +41,13 @@ function getDatabase(): Database.Database {
     fs.mkdirSync(dir,{recursive:true});
   }
 
-  database = new Database(databasePath);
-  database.pragma("journal_mode = WAL");
-  database.pragma("foreign_keys = ON");
-  database.pragma("busy_timeout = 5000");
+  const openedDatabase = new SqliteDatabase(databasePath);
+  database = openedDatabase;
+  openedDatabase.pragma("journal_mode = WAL");
+  openedDatabase.pragma("foreign_keys = ON");
+  openedDatabase.pragma("busy_timeout = 5000");
 
-  database.exec(`
+  openedDatabase.exec(`
 CREATE TABLE IF NOT EXISTS personas (
   id TEXT PRIMARY KEY, name TEXT NOT NULL, avatar_path TEXT, description TEXT NOT NULL DEFAULT '',
   is_default INTEGER NOT NULL DEFAULT 0
@@ -72,27 +97,27 @@ CREATE TABLE IF NOT EXISTS app_settings (
 );
 `);
 
-const personaCount = (database.prepare("SELECT COUNT(*) AS c FROM personas").get() as {c:number}).c;
-if (!personaCount) database.prepare("INSERT INTO personas (id,name,description,is_default) VALUES (?,?,?,?)")
+const personaCount = (openedDatabase.prepare("SELECT COUNT(*) AS c FROM personas").get() as {c:number}).c;
+if (!personaCount) openedDatabase.prepare("INSERT INTO personas (id,name,description,is_default) VALUES (?,?,?,?)")
   .run("default-persona","You","The default local player persona.",1);
-const scenarioCount = (database.prepare("SELECT COUNT(*) AS c FROM scenario_cards").get() as {c:number}).c;
+const scenarioCount = (openedDatabase.prepare("SELECT COUNT(*) AS c FROM scenario_cards").get() as {c:number}).c;
 if (!scenarioCount) {
   const now=Date.now();
-  const insert=database.prepare(`INSERT INTO scenario_cards (id,name,author,summary,cover_image,sensory_profile,tag_modifiers,default_non_human_fallback,world_lorebook,recommended_samplers,created_at) VALUES (?,?,?,?,NULL,?,?,?,NULL,NULL,?)`);
+  const insert=openedDatabase.prepare(`INSERT INTO scenario_cards (id,name,author,summary,cover_image,sensory_profile,tag_modifiers,default_non_human_fallback,world_lorebook,recommended_samplers,created_at) VALUES (?,?,?,?,NULL,?,?,?,NULL,NULL,?)`);
   for (const [id,name,summary,senses] of [
     ["sunken-neon","The Sunken Neon Black Market","Cyberpunk subterranean bazaar.","UV stalls pulse through humid haze, ozone bites the air, and damp heat clings to every surface."],
     ["moonlight-cathedral","The Cursed Moonlight Cathedral","A hallowed ruined abbey.","Silver incense drifts through broken stone beneath a lunar rift."],
     ["clockwork-conservatory","The Clockwork Conservatory at Midnight","A shifting glass observatory.","Brass steam curls around night blooms while gravity quietly changes direction."],
   ]) insert.run(id,name,"Local",summary,JSON.stringify({sight:senses,sound:"",smell:"",feel:"",atmosphere_behavior:""}),JSON.stringify([]),"Unmapped supernatural traits remain sensitive to the world's environmental stimuli.",now);
 }
-const characterCount=(database.prepare("SELECT COUNT(*) AS c FROM characters").get() as {c:number}).c;
-if (!characterCount) database.prepare(`INSERT INTO characters (id,source,spec_version,name,nickname,avatar_path,description,personality,scenario,first_mes,alternate_greetings,group_only_greetings,mes_example,system_prompt,post_history_instructions,creator_notes,tags,character_book,assets,extensions,is_favorite,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`)
+const characterCount=(openedDatabase.prepare("SELECT COUNT(*) AS c FROM characters").get() as {c:number}).c;
+if (!characterCount) openedDatabase.prepare(`INSERT INTO characters (id,source,spec_version,name,nickname,avatar_path,description,personality,scenario,first_mes,alternate_greetings,group_only_greetings,mes_example,system_prompt,post_history_instructions,creator_notes,tags,character_book,assets,extensions,is_favorite,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`)
   .run("seed-character","local","v2","Nova",null,"","A calm cartographer from the neon undercity.","Observant, dry-witted, and quietly hopeful.","A rain-slick market beneath the city.","The bazaar lights flicker on as Nova notices you.","[]","[]","","You are Nova. Speak naturally and remain in character.","","A seed character for first-run use.","[\"android\",\"sci-fi\"]",null,"[]","{}",0,Date.now());
 
-  return database;
+  return openedDatabase;
 }
 
-const dbProxy = new Proxy({} as Database.Database, {
+const dbProxy = new Proxy({} as BetterSqlite3Database, {
   get(_target, property) {
     const db = getDatabase();
     const value = Reflect.get(db, property, db);

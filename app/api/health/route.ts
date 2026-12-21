@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import db from "@/db";
 import "@/db/seed";
 
+
 export async function GET() {
   try {
     db.prepare("SELECT 1").get();

@@ -3,6 +3,7 @@ import { z } from "zod";
 import db from "@/db";
 import { redactSettings, requireAdmin } from "@/lib/security";
 
+
 const settingsSchema = z.record(z.string(), z.unknown());
 export async function GET(request: NextRequest) {
   const authorization = requireAdmin(request);

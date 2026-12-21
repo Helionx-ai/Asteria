@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import db from "@/db";
 import crypto from "node:crypto";
 
+
 export async function GET() {
   const rows=db.prepare("SELECT * FROM characters ORDER BY created_at DESC").all();
   return NextResponse.json(rows);

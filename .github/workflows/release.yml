@@ -39,10 +39,13 @@ jobs:
           cache: npm
 
       - name: Install dependencies
-        run: npm ci
+        run: npm ci --ignore-scripts
 
       - name: Verify application
         run: npm run verify
+
+      - name: Rebuild native Electron dependencies
+        run: npx electron-builder install-app-deps
 
       - name: Build and publish desktop installer
         shell: bash
