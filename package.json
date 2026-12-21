@@ -5,6 +5,10 @@
   "description": "Asteria — Helionx local character chat application",
   "author": "Helionx",
   "license": "UNLICENSED",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Helionx-ai/Asteria.git"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -59,11 +63,15 @@
     ],
     "npmRebuild": true,
     "artifactName": "Asteria-${version}-${os}-${arch}.${ext}",
+    "publish": {
+      "provider": "github",
+      "releaseType": "release"
+    },
     "win": {
       "target": ["nsis"]
     },
     "linux": {
-      "target": ["deb"],
+      "target": ["deb", "AppImage"],
       "category": "Utility"
     },
     "mac": {
