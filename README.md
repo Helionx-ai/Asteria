@@ -1,5 +1,7 @@
 # Asteria
 
+<p align="left"><img src="./public/asteria-brand.png" alt="Asteria" width="180"></p>
+
 [Helionx](https://github.com/Helionx-ai) · Local-first character chat software
 
 Asteria is a private, local-first character chat application built with Next.js, SQLite, and Electron. It supports Ollama and OpenAI-compatible language model endpoints so users can manage characters and conversations on their own systems.
@@ -21,6 +23,8 @@ Desktop binaries are distributed through GitHub Releases. Release artifacts are 
 - Ollama and OpenAI-compatible LLM endpoint support
 - Local-first desktop packaging for Windows, Linux, and macOS
 - Electron desktop shell with Next.js application services
+- Desktop workspace with character library, recent chats, card import, and LLM status
+- Frameless desktop window with Asteria branding
 
 ## Getting started
 

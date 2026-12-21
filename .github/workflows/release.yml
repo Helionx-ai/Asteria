@@ -59,7 +59,7 @@ jobs:
       RELEASE_NOTES: |
         ## Asteria ${{ github.ref_name }}
 
-        This patch release improves the packaged desktop experience and fixes local-data availability in installed builds.
+        This full release expands the Asteria desktop workspace, stabilizes packaged local storage, and includes security hardening and cross-platform desktop builds.
 
         Asteria is a local-first application with SQLite persistence and configurable Ollama and OpenAI-compatible LLM support.
 
@@ -70,6 +70,8 @@ jobs:
         - Character library loading is available in installed Electron builds.
         - Native and Windows caption chrome is removed from the Asteria desktop shell.
         - Turbopack filesystem tracing warnings in database/media path handling are reduced.
+        - Packaged Next.js servers are explicitly bound to loopback.
+        - LLM outbound requests reject redirects and private/reserved-address DNS targets.
 
         ## Improvements
 
@@ -78,6 +80,7 @@ jobs:
         - Added LLM connection status/checking controls and recent-conversation shortcuts.
         - Added Asteria brand artwork to the application shell.
         - Desktop chat and discovery surfaces are more functional and less marketing-oriented.
+        - README and roadmap now document completed desktop, release, and security work.
 
         ## Downloads
 

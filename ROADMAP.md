@@ -7,6 +7,18 @@ Asteria is a local-first character chat application built with Next.js, SQLite, 
 - [x] **Admin auth on settings:** `PUT /api/settings` requires `Authorization: Bearer <ASTERIA_ADMIN_TOKEN>`.
 - [x] **Secret redaction:** API keys and provider credentials are kept server-side and redacted from settings responses.
 - [x] **Outbound host allowlisting:** LLM base URLs are restricted by `ASTERIA_LLM_ALLOWED_HOSTS`.
+- [x] **Desktop loopback binding:** Packaged Electron servers bind to `127.0.0.1`.
+- [x] **Redirect-resistant LLM calls:** Outbound LLM fetches reject redirects.
+- [x] **Writable desktop storage:** Packaged Electron builds use per-user SQLite and media locations.
+
+## Completed product and release work
+
+- [x] Frameless Asteria desktop shell with platform window controls.
+- [x] Character-first Discover workspace with recent chats, search, and quick actions.
+- [x] New Character and JSON card import actions.
+- [x] LLM connection status/checking control.
+- [x] Asteria brand artwork reused in the application shell and public README.
+- [x] Cross-platform tagged desktop release workflow for Windows, Linux, and macOS.
 
 ## Near term (pre-`v0.1.0` / loopback hardening)
 

@@ -24,6 +24,17 @@ function normalizeHost(hostname: string) {
   return hostname.toLowerCase().replace(/^\[/, "").replace(/\]$/, "").replace(/\.$/, "");
 }
 
+function isPrivateAddress(address: string) {
+  if (isIP(address) === 4) {
+    const [a,b] = address.split(".").map(Number);
+    return a === 10 || a === 127 || a === 0 || (a === 169 && b === 254) ||
+      (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) ||
+      (a === 100 && b >= 64 && b <= 127) || a >= 224;
+  }
+  const host = address.toLowerCase();
+  return host === "::1" || host === "::" || /^(fc|fd|fe[89ab]|ff)/.test(host);
+}
+
 export async function validateLlmUrl(rawUrl: string) {
   let url: URL;
   try {
@@ -48,6 +59,9 @@ export async function validateLlmUrl(rawUrl: string) {
   } else if (!isIP(hostname)) {
     const addresses = await lookup(hostname, { all: true }).catch(() => []);
     if (!addresses.length) return { ok: false as const, error: "LLM host could not be resolved" };
+    if (addresses.some(({address}) => isPrivateAddress(address))) {
+      return { ok: false as const, error: "LLM host resolves to a private or reserved address" };
+    }
   }
   return { ok: true as const, url };
 }

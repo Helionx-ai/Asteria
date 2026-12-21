@@ -14,7 +14,7 @@ export async function GET() {
   try {
     const headers:Record<string,string> = {};
     if (settings.provider === "openai_compat" && settings.apiKey) headers.authorization = `Bearer ${settings.apiKey}`;
-    const response = await fetch(url,{headers});
+    const response = await fetch(url,{headers,redirect:"error"});
     if (!response.ok) return NextResponse.json({models:[],error:`LLM returned ${response.status}`},{status:502});
     const data = await response.json();
     return NextResponse.json({models:data.models?.map((m:{name:string})=>m.name)||data.data?.map((m:{id:string})=>m.id)||[]});

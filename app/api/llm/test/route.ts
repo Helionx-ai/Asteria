@@ -17,6 +17,7 @@ export async function POST(request: NextRequest) {
       method:"POST",
       headers,
       body:JSON.stringify({model:s.model,messages:[{role:"user",content:"Reply OK"}],stream:false}),
+      redirect:"error",
     });
     return NextResponse.json({ok:r.ok,status:r.status});
   } catch {

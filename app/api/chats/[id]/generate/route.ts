@@ -30,7 +30,7 @@ export async function POST(request: NextRequest, {params}:{params:Promise<{id:st
       try{
         const headers:Record<string,string>= {"content-type":"application/json"};
         if (settings.provider==="openai_compat" && settings.apiKey) headers.authorization=`Bearer ${settings.apiKey}`;
-        const response=await fetch(upstream,{method:"POST",headers,body:JSON.stringify({model:settings.model,messages,stream:true}),signal:request.signal});
+        const response=await fetch(upstream,{method:"POST",headers,body:JSON.stringify({model:settings.model,messages,stream:true}),signal:request.signal,redirect:"error"});
         if(!response.ok||!response.body)throw new Error(`LLM returned ${response.status}`);
         const reader=response.body.getReader();
         const decoder=new TextDecoder();
