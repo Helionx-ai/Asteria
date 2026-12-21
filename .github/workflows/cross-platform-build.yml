@@ -1,0 +1,71 @@
+name: Cross-platform builds
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build (${{ matrix.os-name }})
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-latest
+            os-name: linux
+          - runner: windows-latest
+            os-name: windows
+          - runner: macos-latest
+            os-name: macos
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm run verify
+
+      - name: Create platform package
+        shell: bash
+        run: |
+          rm -rf release-package
+          mkdir -p release-package
+          cp -R .next public release-package/
+          cp package.json package-lock.json .env.local.example release-package/
+          cp -R node_modules release-package/
+          tar -czf "asteria-${{ matrix.os-name }}-${GITHUB_REF_NAME:-manual}.tar.gz" -C release-package .
+
+      - name: Upload workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: asteria-${{ matrix.os-name }}
+          path: asteria-${{ matrix.os-name }}-*.tar.gz
+          if-no-files-found: error
+
+  release:
+    name: Publish release
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download build packages
+        uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: release-assets/*.tar.gz
