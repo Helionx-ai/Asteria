@@ -1,0 +1,5 @@
+import { NextRequest, NextResponse } from "next/server";
+import db from "@/db";
+export async function GET(_r:NextRequest,{params}:{params:Promise<{id:string}>}){const {id}=await params;const chat=db.prepare("SELECT * FROM chats WHERE id=?").get(id);if(!chat)return NextResponse.json({error:"Chat not found"},{status:404});const messages=db.prepare("SELECT * FROM messages WHERE chat_id=? ORDER BY created_at").all(id);return NextResponse.json({chat,messages});}
+export async function PATCH(request:NextRequest,{params}:{params:Promise<{id:string}>}){const {id}=await params;const b=await request.json();const fields=Object.keys(b);const json=new Set(["character_ids","active_lorebook_ids","sampler_settings"]);db.prepare(`UPDATE chats SET ${fields.map(k=>`${k}=?`).join(",")},updated_at=? WHERE id=?`).run(...fields.map(k=>json.has(k)?JSON.stringify(b[k]):k==="is_group"?b[k]?1:0:b[k]),Date.now(),id);return NextResponse.json({ok:true});}
+export async function DELETE(_r:NextRequest,{params}:{params:Promise<{id:string}>}){const {id}=await params;db.prepare("DELETE FROM chats WHERE id=?").run(id);return NextResponse.json({ok:true});}
