@@ -119,4 +119,4 @@ Community guidelines are documented in [RULES.md](RULES.md). Discord webhook cre
 
 ## License
 
-License information will be published by Helionx before external distribution.
+Asteria is licensed under the GNU Affero General Public License v3.0 (AGPL-3.0) for open-source and personal use. Commercial entities wishing to use, modify, or host Asteria without AGPL-3.0 obligations may obtain a commercial license from Helionx.
