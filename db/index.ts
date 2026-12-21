@@ -36,8 +36,11 @@ function getDatabase(): BetterSqlite3Database {
     ? databaseUrl
     : path.resolve(/*turbopackIgnore: true*/ process.cwd(), databaseUrl);
   fs.mkdirSync(path.dirname(databasePath), { recursive: true });
-  const mediaRoot = path.join(/*turbopackIgnore: true*/ process.cwd(), "data", "media");
-  for (const dir of ["data", path.join(mediaRoot, "avatars"), path.join(mediaRoot, "cards"), path.join(mediaRoot, "scenarios")]) {
+  const configuredMediaRoot = process.env.MEDIA_ROOT;
+  const mediaRoot = configuredMediaRoot
+    ? (path.isAbsolute(configuredMediaRoot) ? configuredMediaRoot : path.resolve(/*turbopackIgnore: true*/ process.cwd(), configuredMediaRoot))
+    : path.join(/*turbopackIgnore: true*/ process.cwd(), "data", "media");
+  for (const dir of [path.dirname(databasePath), mediaRoot, path.join(mediaRoot, "avatars"), path.join(mediaRoot, "cards"), path.join(mediaRoot, "scenarios")]) {
     fs.mkdirSync(dir,{recursive:true});
   }
 

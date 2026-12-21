@@ -59,9 +59,25 @@ jobs:
       RELEASE_NOTES: |
         ## Asteria ${{ github.ref_name }}
 
-        This release includes desktop packaging updates, stability improvements, and fixes for the Asteria local character chat experience.
+        This patch release improves the packaged desktop experience and fixes local-data availability in installed builds.
 
         Asteria is a local-first application with SQLite persistence and configurable Ollama and OpenAI-compatible LLM support.
+
+        ## Bug fixes
+
+        - Packaged Windows builds now use a writable per-user SQLite location instead of bundle/read-only paths.
+        - SQLite parent directories and media folders are created recursively before database initialization.
+        - Character library loading is available in installed Electron builds.
+        - Native and Windows caption chrome is removed from the Asteria desktop shell.
+        - Turbopack filesystem tracing warnings in database/media path handling are reduced.
+
+        ## Improvements
+
+        - Discover is now a compact desktop workspace with character-grid-first navigation.
+        - Added quick New Character and Import Card actions.
+        - Added LLM connection status/checking controls and recent-conversation shortcuts.
+        - Added Asteria brand artwork to the application shell.
+        - Desktop chat and discovery surfaces are more functional and less marketing-oriented.
 
         ## Downloads
 

@@ -72,8 +72,17 @@ a { color: inherit; text-decoration: none; }
 .mobile-nav { display: none; }
 
 .discover-page { overflow: hidden; }
-.discover-hero { width: min(1180px, calc(100% - 48px)); min-height: 300px; margin: 0 auto; display: grid; grid-template-columns: 1fr 220px; align-items: center; border-bottom: 1px solid var(--line); }
-.hero-copy { max-width: 710px; padding: 48px 0 52px; }
+.workspace-header { width: min(1180px, calc(100% - 48px)); min-height: 104px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 24px; border-bottom: 1px solid var(--line); }
+.workspace-header h1 { margin: 3px 0 0; font-family: Georgia, serif; font-size: 34px; font-weight: 400; }
+.workspace-kicker { margin: 0; color: var(--muted); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; }
+.workspace-actions { display: flex; gap: 8px; }
+.workspace-actions button { height: 36px; display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--line); border-radius: 8px; background: rgba(255,255,255,.035); color: var(--ink); padding: 0 11px; font-size: 12px; cursor: pointer; }
+.workspace-actions button:hover { background: rgba(255,255,255,.07); }
+.workspace-actions .llm-status.connected { border-color: rgba(115,198,154,.28); color: #91d7b1; }
+.workspace-actions .llm-status.offline { color: #d9a0a0; }
+.recent-row { display: flex; align-items: center; gap: 8px; margin-bottom: 22px; overflow-x: auto; }
+.recent-row > span { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .12em; }
+.recent-row button { flex: 0 0 auto; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: #bbb8c2; padding: 6px 10px; font-size: 12px; }
 .eyebrow, .section-kicker { color: var(--accent-bright); text-transform: uppercase; letter-spacing: .16em; font-size: 11px; font-weight: 700; }
 .eyebrow { display: flex; align-items: center; gap: 8px; }
 .hero-copy h1 { margin: 16px 0 14px; font-family: Georgia, "Times New Roman", serif; font-size: clamp(48px, 5.5vw, 72px); font-weight: 400; line-height: .92; letter-spacing: -.035em; }
@@ -84,7 +93,7 @@ a { color: inherit; text-decoration: none; }
 .hero-index strong { font-family: Georgia, serif; font-size: 72px; font-weight: 400; line-height: .9; }
 .hero-index small { color: var(--muted); font-size: 11px; }
 
-.library-section { width: min(1180px, calc(100% - 48px)); margin: 0 auto; padding: 64px 0 96px; }
+.library-section { width: min(1180px, calc(100% - 48px)); margin: 0 auto; padding: 30px 0 96px; }
 .library-heading { display: flex; align-items: end; justify-content: space-between; gap: 32px; margin-bottom: 28px; }
 .library-heading h2 { margin: 7px 0 0; font-family: Georgia, serif; font-size: 34px; font-weight: 400; letter-spacing: -.025em; }
 .library-controls { display: flex; gap: 8px; }
@@ -143,7 +152,6 @@ a { color: inherit; text-decoration: none; }
 
 @media (max-width: 900px) {
   .desktop-nav { gap: 18px; }
-  .discover-hero { grid-template-columns: 1fr 220px; }
   .character-grid, .resource-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
@@ -154,12 +162,10 @@ a { color: inherit; text-decoration: none; }
   .mobile-nav { display: grid; padding: 8px 16px 16px; border-top: 1px solid var(--line); background: #0c0c11; }
   .mobile-nav-link { display: flex; align-items: center; gap: 10px; padding: 11px 10px; border-radius: 8px; color: #aaa7b1; font-size: 14px; }
   .mobile-nav-link.active { background: rgba(255,255,255,.045); color: var(--ink); }
-  .discover-hero, .library-section, .content-page { width: calc(100% - 32px); }
-  .discover-hero { min-height: auto; grid-template-columns: 1fr; }
-  .hero-copy { padding: 52px 0 48px; }
-  .hero-copy h1 { font-size: 52px; }
-  .hero-copy p { font-size: 14px; }
-  .hero-index { display: none; }
+  .workspace-header, .library-section, .content-page { width: calc(100% - 32px); }
+  .workspace-header { align-items: flex-start; flex-direction: column; padding: 18px 0; }
+  .workspace-actions { width: 100%; overflow-x: auto; }
+  .workspace-actions button { flex: 0 0 auto; }
   .library-section { padding-top: 48px; }
   .library-heading { align-items: stretch; flex-direction: column; }
   .library-controls { width: 100%; }

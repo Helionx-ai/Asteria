@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
-import { ArrowRight, MessageCircle, Search, SlidersHorizontal, Sparkles } from "lucide-react";
+import { ArrowRight, Import, MessageCircle, Plus, Search, Settings, SlidersHorizontal } from "lucide-react";
 
 type Character = {
   id: string;
@@ -13,6 +13,8 @@ type Character = {
   tags: string;
   avatar_path: string;
 };
+
+type RecentChat = { id: string; title: string; updated_at: number };
 
 function parseTags(tags: string) {
   try {
@@ -30,6 +32,9 @@ export default function Home() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [startingId, setStartingId] = useState("");
+  const [recentChats, setRecentChats] = useState<RecentChat[]>([]);
+  const [llmStatus, setLlmStatus] = useState<"checking" | "connected" | "offline">("checking");
+  const importRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -44,8 +49,64 @@ export default function Home() {
         setError("Character library unavailable");
       })
       .finally(() => setLoading(false));
+    fetch("/api/chats")
+      .then((response) => response.ok ? response.json() : [])
+      .then((data: RecentChat[]) => setRecentChats(data.slice(0, 4)))
+      .catch(() => setRecentChats([]));
+    checkLlm();
     return () => controller.abort();
   }, []);
+
+  async function checkLlm() {
+    setLlmStatus("checking");
+    try {
+      const response = await fetch("/api/llm/models");
+      setLlmStatus(response.ok ? "connected" : "offline");
+    } catch {
+      setLlmStatus("offline");
+    }
+  }
+
+  async function createCharacter() {
+    const name = window.prompt("Character name");
+    if (!name?.trim()) return;
+    const response = await fetch("/api/characters", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ name: name.trim(), description: "", personality: "", tags: [] }),
+    });
+    if (response.ok) {
+      const refreshed = await fetch("/api/characters");
+      setCharacters(await refreshed.json());
+    } else {
+      setError("Could not create character");
+    }
+  }
+
+  async function importCard(file: File) {
+    try {
+      const card = JSON.parse(await file.text());
+      const data = card.data || card;
+      const response = await fetch("/api/characters", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          name: data.name,
+          description: data.description || "",
+          personality: data.personality || "",
+          scenario: data.scenario || "",
+          first_mes: data.first_mes || "",
+          tags: data.tags || [],
+        }),
+      });
+      if (!response.ok) throw new Error();
+      const refreshed = await fetch("/api/characters");
+      setCharacters(await refreshed.json());
+      setError("");
+    } catch {
+      setError("Could not import character card");
+    }
+  }
 
   const visible = useMemo(() => {
     const needle = query.trim().toLowerCase();
@@ -78,24 +139,38 @@ export default function Home() {
 
   return (
     <div className="discover-page">
-      <section className="discover-hero">
-        <div className="hero-copy">
-          <div className="eyebrow"><Sparkles size={14} /> Asteria collection / 001</div>
-          <h1>Find someone<br />worth talking to.</h1>
-          <p>Characters, worlds, and private conversations kept close to home. Browse the local collection or bring in your own.</p>
+      <section className="workspace-header">
+        <div>
+          <p className="workspace-kicker">Asteria workspace</p>
+          <h1>Characters</h1>
         </div>
-        <div className="hero-index" aria-hidden="true">
-          <span>LOCAL</span>
-          <strong>{characters.length.toString().padStart(2, "0")}</strong>
-          <small>characters indexed</small>
+        <div className="workspace-actions">
+          <button type="button" onClick={createCharacter}><Plus size={16} /> New character</button>
+          <button type="button" onClick={() => importRef.current?.click()}><Import size={16} /> Import card</button>
+          <input ref={importRef} hidden type="file" accept=".json,application/json" onChange={(event) => {
+            const file = event.target.files?.[0];
+            if (file) void importCard(file);
+            event.currentTarget.value = "";
+          }} />
+          <button type="button" className={`llm-status ${llmStatus}`} onClick={checkLlm}>
+            <Settings size={16} /> LLM {llmStatus}
+          </button>
         </div>
       </section>
 
       <section className="library-section">
+        {recentChats.length > 0 && (
+          <div className="recent-row">
+            <span>Recent</span>
+            {recentChats.map((chat) => (
+              <button type="button" key={chat.id} onClick={() => router.push(`/chats/${chat.id}`)}>{chat.title}</button>
+            ))}
+          </div>
+        )}
         <div className="library-heading">
           <div>
-            <span className="section-kicker">Character library</span>
-            <h2>{query ? "Search results" : "Discover characters"}</h2>
+            <span className="section-kicker">Library</span>
+            <h2>{query ? "Search results" : "All characters"}</h2>
           </div>
           <div className="library-controls">
             <label className="search-field">

@@ -44,13 +44,14 @@ function retry(attempt) {
 function startServer() {
   const root = appRoot();
   const userData = app.getPath("userData");
-  fs.mkdirSync(path.join(userData, "media"), { recursive: true });
+  const dataDir = path.join(userData, "Asteria");
+  fs.mkdirSync(path.join(dataDir, "media"), { recursive: true });
   const environment = {
     ...process.env,
     ELECTRON_RUN_AS_NODE: "1",
     PORT: String(port),
-    DATABASE_URL: path.join(userData, "Asteria", "local.db"),
-    MEDIA_ROOT: path.join(userData, "media"),
+    DATABASE_URL: path.join(dataDir, "local.db"),
+    MEDIA_ROOT: path.join(dataDir, "media"),
   };
   const nextBin = path.join(root, "node_modules", "next", "dist", "bin", "next");
   server = spawn(process.execPath, [nextBin, "start", "-p", String(port)], {
