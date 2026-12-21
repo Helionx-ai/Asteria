@@ -80,14 +80,14 @@ export default function Home() {
     <div className="discover-page">
       <section className="discover-hero">
         <div className="hero-copy">
-          <div className="eyebrow"><Sparkles size={14} /> Local character studio</div>
-          <h1>Characters worth<br /><em>getting lost with.</em></h1>
-          <p>Discover a growing cast of locally stored personalities. Private by design, expressive by nature.</p>
+          <div className="eyebrow"><Sparkles size={14} /> Asteria collection / 001</div>
+          <h1>Find someone<br />worth talking to.</h1>
+          <p>Characters, worlds, and private conversations kept close to home. Browse the local collection or bring in your own.</p>
         </div>
-        <div className="hero-orbit" aria-hidden="true">
-          <span className="orbit orbit-one" />
-          <span className="orbit orbit-two" />
-          <span className="orbit-core">A</span>
+        <div className="hero-index" aria-hidden="true">
+          <span>LOCAL</span>
+          <strong>{characters.length.toString().padStart(2, "0")}</strong>
+          <small>characters indexed</small>
         </div>
       </section>
 

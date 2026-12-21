@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-require-imports */
-const { app, BrowserWindow, shell } = require("electron");
+const { app, BrowserWindow, ipcMain, Menu, shell } = require("electron");
 const { spawn } = require("node:child_process");
 const fs = require("node:fs");
 const http = require("node:http");
@@ -8,6 +8,16 @@ const path = require("node:path");
 const port = Number(process.env.ASTERIA_PORT || 4317);
 let server = null;
 let window = null;
+
+Menu.setApplicationMenu(null);
+
+ipcMain.handle("window:minimize", () => window?.minimize());
+ipcMain.handle("window:maximize", () => {
+  if (!window) return;
+  if (window.isMaximized()) window.unmaximize();
+  else window.maximize();
+});
+ipcMain.handle("window:close", () => window?.close());
 
 function appRoot() {
   return app.isPackaged ? path.join(process.resourcesPath, "app") : app.getAppPath();
@@ -64,8 +74,15 @@ function createWindow() {
     height: 800,
     minWidth: 960,
     minHeight: 640,
+    frame: false,
+    titleBarStyle: process.platform === "darwin" ? "hiddenInset" : "hidden",
+    autoHideMenuBar: true,
     backgroundColor: "#0c0c11",
-    webPreferences: { contextIsolation: true, nodeIntegration: false },
+    webPreferences: {
+      contextIsolation: true,
+      nodeIntegration: false,
+      preload: path.join(appRoot(), "electron", "preload.cjs"),
+    },
   });
   window.loadURL(`http://127.0.0.1:${port}`);
   window.webContents.setWindowOpenHandler(({ url }) => {

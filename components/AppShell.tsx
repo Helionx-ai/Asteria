@@ -24,17 +24,18 @@ const navigation = [
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [desktop] = useState(() => typeof window !== "undefined" && Boolean(window.asteriaDesktop?.isElectron));
 
   return (
     <div className="app-shell">
-      <header className="topbar">
-        <div className="topbar-inner">
-          <Link href="/" className="brand" aria-label="Asteria home">
+      <header className={`topbar${desktop ? " desktop-frame" : ""}`}>
+        <div className="topbar-inner drag-region">
+          <Link href="/" className="brand no-drag" aria-label="Asteria home">
             <span className="brand-mark" aria-hidden="true">A</span>
             <span>Asteria</span>
           </Link>
 
-          <nav className="desktop-nav" aria-label="Primary navigation">
+          <nav className="desktop-nav no-drag" aria-label="Primary navigation">
             {navigation.map((item) => {
               const active = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
               return (
@@ -45,8 +46,15 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             })}
           </nav>
 
-          <div className="topbar-actions">
+          <div className="topbar-actions no-drag">
             <span className="local-status"><i /> Local</span>
+            {desktop && window.asteriaDesktop?.platform !== "darwin" && (
+              <div className="window-controls no-drag">
+                <button type="button" onClick={() => window.asteriaDesktop?.minimize()} aria-label="Minimize">−</button>
+                <button type="button" onClick={() => window.asteriaDesktop?.maximize()} aria-label="Maximize">□</button>
+                <button type="button" className="close" onClick={() => window.asteriaDesktop?.close()} aria-label="Close">×</button>
+              </div>
+            )}
             <button className="icon-button menu-button" type="button" onClick={() => setMenuOpen((open) => !open)} aria-expanded={menuOpen} aria-label="Toggle navigation">
               {menuOpen ? <X size={19} /> : <Menu size={19} />}
             </button>
