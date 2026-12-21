@@ -14,21 +14,20 @@ jobs:
     runs-on: ${{ matrix.os }}
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      CSC_IDENTITY_AUTO_DISCOVERY: false
-
+      CSC_IDENTITY_AUTO_DISCOVERY: "false"
     strategy:
       fail-fast: false
       matrix:
         include:
           - name: Windows
             os: windows-latest
-            builder_args: --win nsis
+            builder_args: "-w nsis"
           - name: Linux
             os: ubuntu-latest
-            builder_args: --linux deb
+            builder_args: "-l deb"
           - name: macOS
             os: macos-latest
-            builder_args: --mac dmg
+            builder_args: "-m dmg"
 
     steps:
       - uses: actions/checkout@v4
@@ -57,20 +56,17 @@ jobs:
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      RELEASE_NOTES: |
+        Asteria ${{ github.ref_name }} by Helionx
+
+        A local-first character chat foundation with SQLite persistence and configurable Ollama and OpenAI-compatible LLM support.
+
+        Downloads:
+        - Windows: .exe (NSIS)
+        - Linux: .deb (Debian, Ubuntu, Linux Mint)
+        - macOS: .dmg
+
+        These unsigned desktop builds are provided for evaluation and local use.
     steps:
       - name: Update release title and notes
-        shell: bash
-        run: |
-          gh release edit "${GITHUB_REF_NAME}" \
-            --repo "${GITHUB_REPOSITORY}" \
-            --title "Asteria ${GITHUB_REF_NAME} — Helionx" \
-            --notes "Asteria ${GITHUB_REF_NAME} by Helionx
-
-A local-first character chat foundation with SQLite persistence and configurable Ollama and OpenAI-compatible LLM support.
-
-Downloads:
-- Windows: .exe (NSIS)
-- Linux: .deb (Debian, Ubuntu, Linux Mint)
-- macOS: .dmg
-
-These unsigned desktop builds are provided for evaluation and local use."
+        run: gh release edit "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --title "Asteria $GITHUB_REF_NAME — Helionx" --notes "$RELEASE_NOTES"
