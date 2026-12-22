@@ -13,6 +13,42 @@ Asteria is a private, local-first character chat application built with Next.js,
 | Windows | NSIS installer (`.exe`) | Desktop release |
 | Debian-based Linux | Debian package (`.deb`) | Desktop release |
 | macOS | Disk image (`.dmg`) | Desktop release |
+| Android | Native Capacitor shell | Mobile shell added; builds require Android Studio/SDK |
+| iOS | Native Capacitor shell | Mobile shell added; builds require macOS/Xcode |
+
+### Mobile architecture
+
+Android and iOS use Capacitor to wrap the Asteria web application. They connect to an accessible Asteria server rather than bundling SQLite, the Next.js server, and Ollama inside the phone app. Supported server locations are:
+
+- a desktop running Asteria's LAN server,
+- an Asteria server on the same trusted LAN/VPN,
+- or a separately deployed HTTPS Asteria instance.
+
+For a trusted LAN development server:
+
+```bash
+npm run build
+npm run server:lan:start
+```
+
+Set the mobile server URL before syncing native projects. PowerShell:
+
+```powershell
+$env:ASTERIA_MOBILE_SERVER_URL="http://192.168.1.20:3000"
+npx cap sync
+npm run mobile:android
+```
+
+Android emulator users can commonly use `http://10.0.2.2:3000` when the server runs on the host PC. iOS Simulator can commonly use the host's LAN address; `localhost` refers to the simulator/device.
+
+For iOS, run native project synchronization on macOS with Developer Mode/symlink support available:
+
+```bash
+ASTERIA_MOBILE_SERVER_URL="https://asteria.example" npx cap sync ios
+npm run mobile:ios
+```
+
+This Windows environment could create the iOS project scaffold but could not complete Capacitor's iOS symlink/package update because Windows rejected symlink creation (EPERM). Final iOS Xcode builds require macOS or a Windows environment configured for symlink creation and an appropriate iOS toolchain workflow.
 
 Desktop binaries are distributed through GitHub Releases. Release artifacts are unsigned unless signing credentials are configured.
 
