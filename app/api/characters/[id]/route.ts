@@ -21,7 +21,3 @@ export async function DELETE(_request:NextRequest,{params}:{params:Promise<{id:s
   db.prepare("DELETE FROM characters WHERE id=?").run(id);
   return NextResponse.json({ok:true});
 }
-// james if you don't stop fucking with my code i will fucking kill you - alex
-// why dont you fuck me instead - james
-
-// could yall please stop fucking in the comments please im going insane if i have to read one more comment about you two fucking each other i will fucking kill you both - andy

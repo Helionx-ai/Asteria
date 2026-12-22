@@ -1,0 +1,12 @@
+{
+  "name": "Asteria",
+  "short_name": "Asteria",
+  "description": "Private local character chat",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0c0c11",
+  "theme_color": "#0c0c11",
+  "icons": [
+    { "src": "/asteria-app-icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

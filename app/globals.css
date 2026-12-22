@@ -81,7 +81,82 @@ a { color: inherit; text-decoration: none; }
 .update-actions button { height: 36px; border: 1px solid var(--line); border-radius: 8px; background: transparent; color: var(--ink); padding: 0 14px; cursor: pointer; }
 .update-actions button.primary { border-color: #e34869; background: #d62f52; color: white; }
 
+.update-toast {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 120;
+  width: min(340px, calc(100vw - 36px));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 12px;
+  background: rgba(28,28,38,.96);
+  box-shadow: 0 18px 50px rgba(0,0,0,.45);
+  padding: 12px 14px;
+  color: var(--ink);
+  backdrop-filter: blur(16px);
+}
+.update-toast div { display: grid; gap: 3px; min-width: 0; }
+.update-toast strong { font-size: 13px; }
+.update-toast span { color: var(--muted); font-size: 12px; }
+.update-toast button { width: 28px; height: 28px; flex: 0 0 auto; border: 0; border-radius: 7px; background: transparent; color: var(--muted); cursor: pointer; }
+.update-toast button:hover { background: rgba(255,255,255,.08); color: var(--ink); }
+
 .discover-page { overflow: hidden; }
+.discover-hero {
+  width: min(1180px, calc(100% - 48px));
+  margin: 0 auto;
+  min-height: 330px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: 32px;
+  padding: 76px 0 48px;
+  border-bottom: 1px solid var(--line);
+}
+.discover-hero-copy h1 {
+  max-width: 720px;
+  margin: 14px 0 16px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(48px, 7vw, 82px);
+  font-weight: 400;
+  line-height: .92;
+  letter-spacing: -.045em;
+}
+.discover-hero-copy h1 em { color: var(--accent-bright); font-weight: 400; }
+.discover-hero-copy p { max-width: 600px; margin: 0; color: var(--muted); line-height: 1.65; }
+.discover-hero-actions { display: grid; gap: 8px; min-width: 178px; }
+.discover-hero-actions button {
+  height: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: rgba(255,255,255,.035);
+  color: var(--ink);
+  cursor: pointer;
+}
+.discover-hero-actions .hero-primary { border-color: #d65f78; background: #d62f52; color: white; }
+.tag-filters { display: flex; flex-wrap: wrap; gap: 7px; margin: -12px 0 24px; }
+.tag-filters button { border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--muted); padding: 7px 11px; font-size: 11px; cursor: pointer; }
+.tag-filters button.active { border-color: rgba(239,155,135,.48); background: rgba(239,155,135,.12); color: var(--accent-bright); }
+.portrait { width: 100%; border: 0; border-radius: 0; cursor: pointer; text-align: left; }
+.asteria-modal-backdrop { position: fixed; z-index: 130; inset: 0; display: grid; place-items: center; padding: 20px; background: rgba(5,5,8,.78); backdrop-filter: blur(12px); }
+.asteria-modal { width: min(520px, 100%); display: grid; gap: 16px; border: 1px solid rgba(255,255,255,.12); border-radius: 16px; background: #17171e; box-shadow: 0 24px 80px rgba(0,0,0,.58); padding: 22px; }
+.asteria-modal-title { display: flex; justify-content: space-between; gap: 16px; }
+.asteria-modal-title h2 { margin: 5px 0 0; font-family: Georgia, serif; font-size: 28px; font-weight: 400; }
+.asteria-modal-title button { width: 34px; height: 34px; border: 1px solid var(--line); border-radius: 8px; background: transparent; color: var(--muted); cursor: pointer; }
+.asteria-modal label { display: grid; gap: 7px; color: #bbb8c2; font-size: 12px; }
+.asteria-modal input, .asteria-modal textarea { width: 100%; border: 1px solid var(--line); border-radius: 9px; outline: none; background: rgba(255,255,255,.035); color: var(--ink); padding: 11px 12px; resize: vertical; }
+.asteria-modal input:focus, .asteria-modal textarea:focus { border-color: rgba(239,155,135,.48); }
+.asteria-modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.asteria-modal-actions button { height: 38px; border: 1px solid var(--line); border-radius: 8px; background: transparent; color: var(--ink); padding: 0 14px; cursor: pointer; }
+.asteria-modal-actions .primary { border-color: #d65f78; background: #d62f52; color: white; }
 .workspace-header { width: min(1180px, calc(100% - 48px)); min-height: 104px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 24px; border-bottom: 1px solid var(--line); }
 .workspace-header h1 { margin: 3px 0 0; font-family: Georgia, serif; font-size: 34px; font-weight: 400; }
 .workspace-kicker { margin: 0; color: var(--muted); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; }
@@ -161,6 +236,8 @@ a { color: inherit; text-decoration: none; }
 .docs-prose code { color: var(--accent-bright); }
 
 @media (max-width: 900px) {
+  .discover-hero { grid-template-columns: 1fr; align-items: start; min-height: 0; padding-top: 52px; }
+  .discover-hero-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); min-width: 0; }
   .desktop-nav { gap: 18px; }
   .character-grid, .resource-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

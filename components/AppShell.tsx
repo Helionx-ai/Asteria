@@ -95,34 +95,16 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         )}
       </header>
       {update && (
-        <div className="update-modal-backdrop" role="presentation">
-          <section className="update-modal" role="dialog" aria-modal="true" aria-labelledby="update-title">
-            <div className="update-modal-mark">A</div>
-            <div>
-              <p className="workspace-kicker">Asteria update</p>
-              <h2 id="update-title">
-                {update.state === "error" ? "Update unavailable" : update.state === "downloaded" ? "Ready to install" : update.state === "downloading" ? "Downloading update" : `Version ${update.version || ""} available`}
-              </h2>
-              {update.state === "error" && <p>{update.message}</p>}
-              {update.releaseNotes && update.state !== "error" && <p className="update-notes">{update.releaseNotes}</p>}
-              {update.state === "downloading" && <p>{Math.round(update.percent || 0)}% downloaded</p>}
-            </div>
-            <div className="update-actions">
-              {update.state === "available" && (
-                <>
-                  <button type="button" onClick={() => setUpdate(null)}>Skip</button>
-                  <button type="button" className="primary" onClick={() => void window.asteriaDesktop?.updater.download()}>Download</button>
-                </>
-              )}
-              {update.state === "downloaded" && (
-                <button type="button" className="primary" onClick={() => void window.asteriaDesktop?.updater.install()}>Restart to install</button>
-              )}
-              {(update.state === "error" || update.state === "downloading") && (
-                <button type="button" onClick={() => setUpdate(null)}>Close</button>
-              )}
-            </div>
-          </section>
-        </div>
+        <aside className={`update-toast ${update.state}`} role="status">
+          <div>
+            <strong>
+              {update.state === "error" ? "Update unavailable" : update.state === "downloaded" ? "Update ready — restarting" : update.state === "downloading" ? "Downloading update" : `Asteria ${update.version || ""}`}
+            </strong>
+            {update.state === "downloading" && <span>{Math.round(update.percent || 0)}%</span>}
+            {update.state === "error" && <span>{update.message}</span>}
+          </div>
+          <button type="button" aria-label="Dismiss update notice" onClick={() => setUpdate(null)}>×</button>
+        </aside>
       )}
       <main>{children}</main>
     </div>
