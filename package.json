@@ -26,6 +26,7 @@
     "adm-zip": "^0.6.1",
     "better-sqlite3": "^13.2.0",
     "drizzle-orm": "^0.45.4",
+    "electron-updater": "^6.8.11",
     "lucide-react": "^1.94.0",
     "next": "16.5.3",
     "react": "19.3.1",
@@ -53,6 +54,17 @@
     "productName": "Asteria",
     "icon": "public/asteria-app-icon.png",
     "asar": false,
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "perMachine": false,
+      "deleteAppDataOnUninstall": false,
+      "installerSidebar": "build/installerSidebar.bmp",
+      "uninstallerSidebar": "build/uninstallerSidebar.bmp",
+      "installerHeader": "build/installerHeader.bmp"
+    },
     "directories": {
       "output": "dist-desktop"
     },
@@ -71,14 +83,20 @@
       "releaseType": "release"
     },
     "win": {
-      "target": ["nsis"]
+      "target": [
+        "nsis"
+      ]
     },
     "linux": {
-      "target": ["deb"],
+      "target": [
+        "deb"
+      ],
       "category": "Utility"
     },
     "mac": {
-      "target": ["dmg"],
+      "target": [
+        "dmg"
+      ],
       "category": "public.app-category.utilities"
     }
   }

@@ -95,6 +95,22 @@ git push origin v0.1.0
 
 The workflow builds and publishes unsigned platform artifacts to the GitHub Release. macOS and Windows signing require organization-managed certificates and repository secrets.
 
+### Verify release provenance
+
+Windows build provenance can be verified from a GitHub CLI-authenticated environment:
+
+```bash
+gh attestation verify "Asteria-<version>-win-x64.exe" --repo Helionx-ai/Asteria
+```
+
+Release checksums are published as `SHA256SUMS.txt`. Verify a downloaded artifact before installation:
+
+```bash
+sha256sum -c SHA256SUMS.txt
+```
+
+Build provenance attestation establishes where and how an artifact was built. It is not a code-signature and does not bypass Microsoft SmartScreen.
+
 ## Development
 
 ### Quality checks

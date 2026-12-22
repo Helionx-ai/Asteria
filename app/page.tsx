@@ -152,8 +152,11 @@ export default function Home() {
             if (file) void importCard(file);
             event.currentTarget.value = "";
           }} />
-          <button type="button" className={`llm-status ${llmStatus}`} onClick={checkLlm}>
+          <button type="button" className={`llm-status ${llmStatus}`} onClick={() => void checkLlm()}>
             <Settings size={16} /> LLM {llmStatus}
+          </button>
+          <button type="button" onClick={() => window.dispatchEvent(new Event("asteria:check-updates"))}>
+            Check updates
           </button>
         </div>
       </section>

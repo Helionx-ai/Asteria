@@ -71,6 +71,16 @@ a { color: inherit; text-decoration: none; }
 .menu-button { display: none; }
 .mobile-nav { display: none; }
 
+.update-modal-backdrop { position: fixed; z-index: 100; inset: 68px 0 0; display: grid; place-items: center; padding: 24px; background: rgba(7,7,10,.72); backdrop-filter: blur(12px); }
+.update-modal { width: min(520px, 100%); display: grid; grid-template-columns: 52px 1fr; gap: 18px; border: 1px solid rgba(255,255,255,.12); border-radius: 16px; background: #17171e; box-shadow: 0 24px 80px rgba(0,0,0,.55); padding: 22px; }
+.update-modal-mark { width: 52px; height: 52px; display: grid; place-items: center; border-radius: 12px; background: #d62f52; color: white; font-family: Georgia, serif; font-size: 24px; }
+.update-modal h2 { margin: 4px 0 8px; font-family: Georgia, serif; font-size: 24px; font-weight: 400; }
+.update-modal p { color: var(--muted); line-height: 1.5; }
+.update-notes { max-height: 160px; overflow: auto; font-size: 13px; }
+.update-actions { grid-column: 2; display: flex; justify-content: flex-end; gap: 8px; }
+.update-actions button { height: 36px; border: 1px solid var(--line); border-radius: 8px; background: transparent; color: var(--ink); padding: 0 14px; cursor: pointer; }
+.update-actions button.primary { border-color: #e34869; background: #d62f52; color: white; }
+
 .discover-page { overflow: hidden; }
 .workspace-header { width: min(1180px, calc(100% - 48px)); min-height: 104px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 24px; border-bottom: 1px solid var(--line); }
 .workspace-header h1 { margin: 3px 0 0; font-family: Georgia, serif; font-size: 34px; font-weight: 400; }

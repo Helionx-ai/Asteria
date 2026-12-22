@@ -4,10 +4,96 @@ const { spawn } = require("node:child_process");
 const fs = require("node:fs");
 const http = require("node:http");
 const path = require("node:path");
+const crypto = require("node:crypto");
+const { autoUpdater } = require("electron-updater");
 
 const port = Number(process.env.ASTERIA_PORT || 4317);
 let server = null;
 let window = null;
+let pendingUpdate = null;
+
+function sendToRenderer(channel, payload) {
+  if (window && !window.isDestroyed()) window.webContents.send(channel, payload);
+}
+
+function sha256(file) {
+  return new Promise((resolve, reject) => {
+    const hash = crypto.createHash("sha256");
+    const stream = fs.createReadStream(file);
+    stream.on("error", reject);
+    stream.on("data", (chunk) => hash.update(chunk));
+    stream.on("end", () => resolve(hash.digest("hex")));
+  });
+}
+
+async function verifyDownload(downloadedFile, version) {
+  const tag = `v${version}`;
+  const response = await fetch(`https://api.github.com/repos/Helionx-ai/Asteria/releases/tags/${encodeURIComponent(tag)}`, {
+    headers: { "accept": "application/vnd.github+json", "user-agent": "Asteria-Updater" },
+    redirect: "error",
+  });
+  if (response.status === 403 || response.status === 429) throw new Error("Release metadata is temporarily unavailable (rate limited).");
+  if (!response.ok) throw new Error(`Could not load release metadata (${response.status}).`);
+  const release = await response.json();
+  const checksumAsset = (release.assets || []).find((asset) => asset.name === "SHA256SUMS.txt");
+  if (!checksumAsset) throw new Error("SHA256SUMS.txt is missing from this release.");
+  const checksumResponse = await fetch(checksumAsset.browser_download_url, {
+    headers: { "user-agent": "Asteria-Updater" },
+    redirect: "error",
+  });
+  if (!checksumResponse.ok) throw new Error("Could not download release checksums.");
+  const sums = await checksumResponse.text();
+  const fileName = path.basename(downloadedFile);
+  const match = sums.split(/\r?\n/).map((line) => line.trim()).find((line) => line.endsWith(`  ${fileName}`) || line.endsWith(` *${fileName}`));
+  if (!match) throw new Error(`Checksum entry not found for ${fileName}.`);
+  const expected = match.trim().split(/\s+/)[0].toLowerCase();
+  const actual = await sha256(downloadedFile);
+  if (actual !== expected) throw new Error("Downloaded update checksum mismatch.");
+  return true;
+}
+
+function configureUpdater() {
+  if (!app.isPackaged) return;
+  autoUpdater.autoDownload = false;
+  autoUpdater.allowPrerelease = false;
+
+  autoUpdater.on("checking-for-update", () => sendToRenderer("updater:progress", { state: "checking" }));
+  autoUpdater.on("update-available", (info) => sendToRenderer("updater:available", {
+    version: info.version,
+    releaseName: info.releaseName || info.version,
+    releaseNotes: typeof info.releaseNotes === "string" ? info.releaseNotes : "",
+  }));
+  autoUpdater.on("update-not-available", () => sendToRenderer("updater:not-available", { version: app.getVersion() }));
+  autoUpdater.on("download-progress", (progress) => sendToRenderer("updater:progress", {
+    state: "downloading",
+    percent: progress.percent,
+  }));
+  autoUpdater.on("update-downloaded", async (info) => {
+    try {
+      await verifyDownload(info.downloadedFile, info.version);
+      pendingUpdate = info;
+      sendToRenderer("updater:downloaded", { version: info.version });
+    } catch (error) {
+      sendToRenderer("updater:error", { message: error instanceof Error ? error.message : "Update verification failed." });
+    }
+  });
+  autoUpdater.on("error", (error) => sendToRenderer("updater:error", {
+    message: error instanceof Error ? error.message : "Update check failed.",
+  }));
+
+  ipcMain.handle("updater:check", () => autoUpdater.checkForUpdates().catch((error) => {
+    sendToRenderer("updater:error", { message: error instanceof Error ? error.message : "Update check failed." });
+  }));
+  ipcMain.handle("updater:download", () => autoUpdater.downloadUpdate().catch((error) => {
+    sendToRenderer("updater:error", { message: error instanceof Error ? error.message : "Update download failed." });
+  }));
+  ipcMain.handle("updater:install", () => {
+    if (!pendingUpdate) return;
+    autoUpdater.quitAndInstall(false, true);
+  });
+
+  setTimeout(() => autoUpdater.checkForUpdates().catch(() => {}), 4000);
+}
 
 Menu.setApplicationMenu(null);
 
@@ -94,6 +180,9 @@ function createWindow() {
   window.on("closed", () => { window = null; });
 }
 
-app.whenReady().then(startServer);
+app.whenReady().then(() => {
+  configureUpdater();
+  startServer();
+});
 app.on("window-all-closed", () => app.quit());
 app.on("before-quit", () => { app.isQuiting = true; if (server) server.kill(); });

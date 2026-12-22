@@ -7,4 +7,14 @@ contextBridge.exposeInMainWorld("asteriaDesktop", {
   minimize: () => ipcRenderer.invoke("window:minimize"),
   maximize: () => ipcRenderer.invoke("window:maximize"),
   close: () => ipcRenderer.invoke("window:close"),
+  updater: {
+    check: () => ipcRenderer.invoke("updater:check"),
+    download: () => ipcRenderer.invoke("updater:download"),
+    install: () => ipcRenderer.invoke("updater:install"),
+    on: (channel, listener) => {
+      const allowed = new Set(["updater:available", "updater:not-available", "updater:downloaded", "updater:progress", "updater:error"]);
+      if (!allowed.has(channel)) return;
+      ipcRenderer.on(channel, (_event, payload) => listener(payload));
+    },
+  },
 });

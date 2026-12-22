@@ -7,6 +7,8 @@ on:
 
 permissions:
   contents: write
+  id-token: write
+  attestations: write
 
 jobs:
   build:
@@ -49,6 +51,12 @@ jobs:
       - name: Build and publish desktop installer
         shell: bash
         run: npx electron-builder ${{ matrix.builder_args }} --publish always
+
+      - name: Attest Windows installer
+        if: matrix.name == 'Windows'
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: dist-desktop/*.exe
 
   release-notes:
     name: Describe GitHub release
@@ -95,5 +103,22 @@ jobs:
         - Review release artifacts for your platform before installation.
 
     steps:
+      - name: Download release assets and generate checksums
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p release-assets
+          gh release download "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --dir release-assets --skip-existing
+          cd release-assets
+          find . -maxdepth 1 -type f ! -name SHA256SUMS.txt -print0 | sort -z | xargs -0 -r sha256sum | sed 's#^\*##; s#  ./#  #' > SHA256SUMS.txt
+          gh release upload "$GITHUB_REF_NAME" SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --clobber
+
       - name: Update release title and notes
-        run: gh release edit "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --title "Asteria $GITHUB_REF_NAME — Helionx" --notes "$RELEASE_NOTES"
+        shell: bash
+        run: |
+          printf '%s\n\n%s\n' "$RELEASE_NOTES" "SHA256SUMS.txt is attached to this release. Verify an artifact with: sha256sum -c SHA256SUMS.txt
+
+          GitHub build provenance can be verified with: gh attestation verify <Windows-installer.exe> --repo Helionx-ai/Asteria
+
+          Attestations prove build provenance; they do not bypass Microsoft SmartScreen or replace code signing." > /tmp/asteria-release-notes.md
+          gh release edit "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --title "Asteria $GITHUB_REF_NAME — Helionx" --notes-file /tmp/asteria-release-notes.md
