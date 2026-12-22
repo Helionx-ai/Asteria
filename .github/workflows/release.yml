@@ -14,6 +14,10 @@ jobs:
   build:
     name: ${{ matrix.name }}
     runs-on: ${{ matrix.os }}
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       CSC_IDENTITY_AUTO_DISCOVERY: "false"
@@ -24,12 +28,15 @@ jobs:
           - name: Windows
             os: windows-latest
             builder_args: "-w nsis"
+            artifact_glob: "dist-desktop/*.exe"
           - name: Linux
             os: ubuntu-latest
             builder_args: "-l deb"
+            artifact_glob: "dist-desktop/*.deb"
           - name: macOS
             os: macos-latest
             builder_args: "-m dmg"
+            artifact_glob: "dist-desktop/*.dmg"
 
     steps:
       - uses: actions/checkout@v6
@@ -58,10 +65,19 @@ jobs:
         with:
           subject-path: dist-desktop/*.exe
 
+      - name: Upload installer artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}-installer
+          path: ${{ matrix.artifact_glob }}
+          if-no-files-found: error
+
   release-notes:
     name: Describe GitHub release
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       RELEASE_NOTES: |
@@ -123,22 +139,42 @@ jobs:
         - Review release artifacts for your platform before installation.
 
     steps:
-      - name: Download release assets and generate checksums
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Download installer artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: "*-installer"
+          merge-multiple: true
+          path: release-assets
+
+      - name: Verify installers and generate checksums
+        shell: bash
         run: |
-          mkdir -p release-assets
-          if ! gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --title "Asteria $GITHUB_REF_NAME — Helionx" --notes "Asteria $GITHUB_REF_NAME"
-          fi
-          gh release download "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --dir release-assets --skip-existing
-          if [ -z "$(find release-assets -maxdepth 1 -type f ! -name SHA256SUMS.txt -print -quit)" ]; then
-            echo "No release artifacts found for $GITHUB_REF_NAME" >&2
+          set -euo pipefail
+          shopt -s nullglob nocaseglob
+          installers=(release-assets/*.exe release-assets/*.deb release-assets/*.dmg)
+          if ((${#installers[@]} != 3)); then
+            echo "Expected one Windows, Linux, and macOS installer in release-assets; found ${#installers[@]}" >&2
+            find release-assets -maxdepth 1 -type f -printf '%f\n' >&2
             exit 1
           fi
-          cd release-assets
-          find . -maxdepth 1 -type f ! -name SHA256SUMS.txt -print0 | sort -z | xargs -0 -r sha256sum | sed 's#^\*##; s#  ./#  #' > SHA256SUMS.txt
-          gh release upload "$GITHUB_REF_NAME" SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --clobber
+          (
+            cd release-assets
+            printf '%s\n' *.exe *.deb *.dmg 2>/dev/null | sort | xargs sha256sum > SHA256SUMS.txt
+          )
+
+      - name: Upload installers and checksums
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob nocaseglob
+          if ! gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag \
+              --title "Asteria $GITHUB_REF_NAME — Helionx" --notes "Asteria $GITHUB_REF_NAME" ||
+              gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null
+          fi
+          installers=(release-assets/*.exe release-assets/*.deb release-assets/*.dmg)
+          gh release upload "$GITHUB_REF_NAME" "${installers[@]}" release-assets/SHA256SUMS.txt \
+            --repo "$GITHUB_REPOSITORY" --clobber
 
       - name: Update release title and notes
         shell: bash
