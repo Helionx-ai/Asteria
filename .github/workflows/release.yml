@@ -32,9 +32,9 @@ jobs:
             builder_args: "-m dmg"
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: "20"
           cache: npm
@@ -108,7 +108,14 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           mkdir -p release-assets
+          if ! gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --title "Asteria $GITHUB_REF_NAME — Helionx" --notes "Asteria $GITHUB_REF_NAME"
+          fi
           gh release download "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --dir release-assets --skip-existing
+          if [ -z "$(find release-assets -maxdepth 1 -type f ! -name SHA256SUMS.txt -print -quit)" ]; then
+            echo "No release artifacts found for $GITHUB_REF_NAME" >&2
+            exit 1
+          fi
           cd release-assets
           find . -maxdepth 1 -type f ! -name SHA256SUMS.txt -print0 | sort -z | xargs -0 -r sha256sum | sed 's#^\*##; s#  ./#  #' > SHA256SUMS.txt
           gh release upload "$GITHUB_REF_NAME" SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --clobber
