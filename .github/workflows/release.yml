@@ -67,28 +67,48 @@ jobs:
       RELEASE_NOTES: |
         ## Asteria ${{ github.ref_name }}
 
-        This full release expands the Asteria desktop workspace, stabilizes packaged local storage, and includes security hardening and cross-platform desktop builds.
+        Asteria 1.0.0 is the first major desktop release of the local-first character chat application. It consolidates the work completed from 0.1.0 through 1.0.0: a framed and frameless desktop experience, cross-platform installers, packaged-data fixes, release automation, in-app updating, security hardening, and a substantially more complete application workflow.
 
-        Asteria is a local-first application with SQLite persistence and configurable Ollama and OpenAI-compatible LLM support.
+        Asteria uses Next.js, SQLite, Electron, Ollama, and OpenAI-compatible LLM endpoints.
 
-        ## Bug fixes
+        ## Major fixes since 0.1.0
 
-        - Packaged Windows builds now use a writable per-user SQLite location instead of bundle/read-only paths.
-        - SQLite parent directories and media folders are created recursively before database initialization.
-        - Character library loading is available in installed Electron builds.
-        - Native and Windows caption chrome is removed from the Asteria desktop shell.
-        - Turbopack filesystem tracing warnings in database/media path handling are reduced.
-        - Packaged Next.js servers are explicitly bound to loopback.
-        - LLM outbound requests reject redirects and private/reserved-address DNS targets.
+        - Replaced the initial thin application shell with a complete desktop-style Discover/Library/Scenarios/Lorebooks/Docs experience.
+        - Removed the marketing-style Discover hero and oversized landing-page treatment; the character library and workspace actions now appear immediately.
+        - Added quick New Character, Import Card, LLM status, recent-chat, and update actions.
+        - Removed default Electron/Windows caption chrome and application menu where supported; Windows/Linux now use integrated window controls.
+        - Fixed packaged Windows character-library failures by moving SQLite and media storage to writable per-user locations.
+        - Added recursive SQLite/media parent-directory creation and guarded SQLite initialization so production build workers do not load native database code at the wrong phase.
+        - Externalized/native-isolated `better-sqlite3` for Next.js builds and addressed Turbopack filesystem tracing/SIGSEGV failure classes.
+        - Repaired and consolidated tagged cross-platform GitHub Actions: Windows NSIS `.exe`, Linux `.deb`, and macOS `.dmg`.
+        - Corrected Electron Builder target syntax and removed duplicate/broken installer workflows.
+        - Added native dependency rebuild ordering: Node verification before Electron ABI rebuild.
+        - Added Electron auto-update support with packaged-build gating, update prompt states, and manual Settings checks.
+        - Added update download verification against published release checksums before restart-to-install.
+        - Added custom dark Asteria NSIS graphics, assisted install mode, install-directory selection, and shortcut options.
+        - Added GitHub Actions checksum generation and Windows build-provenance attestations.
+        - Bound packaged Next.js servers to loopback instead of exposing desktop APIs on all interfaces.
+        - Rejected LLM redirects and private/reserved-address DNS targets.
+        - Redacted settings secrets, added settings bearer authorization, and moved Discord automation secrets to repository/local secret configuration.
+        - Replaced repeated/inconsistent branding with the app icon and horizontal/stacked Asteria lockups across the shell, metadata, README, and installer.
+        - Added channel-specific Discord development and release notifications; release jobs publish described release logs instead of mixing dev-log and release content.
 
-        ## Improvements
+        ## Included features
 
-        - Discover is now a compact desktop workspace with character-grid-first navigation.
-        - Added quick New Character and Import Card actions.
-        - Added LLM connection status/checking controls and recent-conversation shortcuts.
-        - Added Asteria brand artwork to the application shell.
-        - Desktop chat and discovery surfaces are more functional and less marketing-oriented.
-        - README and roadmap now document completed desktop, release, and security work.
+        - Local character discovery and desktop chat workflows
+        - SQLite-backed personas, chats, characters, lorebooks, scenarios, and settings
+        - Ollama and OpenAI-compatible LLM configuration
+        - Character card import and local media/data storage
+        - Streamed chat UI with recoverable errors and local-model status
+        - Electron desktop packaging for Windows, Linux, and macOS
+        - Tagged GitHub Releases with artifacts, checksums, notes, and provenance
+
+        ## Verification
+
+        - Lint and test suites are included in the release workflow.
+        - Next.js production build runs before desktop packaging.
+        - Electron native dependencies are rebuilt for the target Electron ABI.
+        - Windows artifacts receive build-provenance attestations.
 
         ## Downloads
 
