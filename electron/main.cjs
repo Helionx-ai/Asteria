@@ -51,7 +51,7 @@ async function verifyDownload(downloadedFile, version) {
   if (actual !== expected) throw new Error("Downloaded update checksum mismatch.");
   return true;
 }
-
+// andy if u fucking make me work on this again i will fucking kill you
 function configureUpdater() {
   if (!app.isPackaged) return;
   autoUpdater.autoDownload = false;
@@ -179,7 +179,7 @@ function createWindow() {
   });
   window.on("closed", () => { window = null; });
 }
-
+// ay james you tryna kill andy? because this is how you kill andy
 app.whenReady().then(() => {
   configureUpdater();
   startServer();
