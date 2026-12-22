@@ -1,4 +1,4 @@
-export type LlmSettings = { provider:"ollama"|"openai_compat"; baseUrl:string; apiKey?:string; model:string };
+export type LlmSettings = { provider:"ollama"|"openai_compat"|"kobold"|"ooba"; baseUrl:string; apiKey?:string; model:string };
 
 export async function streamChat(settings:LlmSettings, messages:Array<{role:string;content:string}>, signal?:AbortSignal) {
   const ollama = settings.provider === "ollama";

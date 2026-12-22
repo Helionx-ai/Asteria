@@ -1,6 +1,6 @@
 {
   "name": "asteria",
-  "version": "0.1.0",
+  "version": "1.1.0",
   "private": true,
   "description": "A local-first Next.js character chat foundation backed by SQLite and configurable Ollama or OpenAI-compatible LLM endpoints.",
   "author": "Andre de silva santos <andyxkek@gmail.com>",

@@ -47,21 +47,19 @@ export async function validateLlmUrl(rawUrl: string) {
   }
   const hostname = normalizeHost(url.hostname);
   const configuredAllowlist = process.env.ASTERIA_LLM_ALLOWED_HOSTS;
-  const allowed = (configuredAllowlist || "localhost,127.0.0.1,::1")
-    .split(",")
-    .map(normalizeHost)
-    .filter(Boolean);
-  if (!allowed.includes(hostname)) return { ok: false as const, error: "LLM host is not allowlisted" };
-
-  if (!configuredAllowlist) {
-    const localNames = ["localhost", "127.0.0.1", "::1"];
-    if (!localNames.includes(hostname)) return { ok: false as const, error: "LLM host is not allowlisted" };
-  } else if (!isIP(hostname)) {
+  const allowed = configuredAllowlist
+    ? configuredAllowlist.split(",").map(normalizeHost).filter(Boolean)
+    : [];
+  if (configuredAllowlist && !allowed.includes(hostname)) return { ok: false as const, error: "LLM host is not allowlisted" };
+  const localNames = ["localhost", "127.0.0.1", "::1"];
+  if (!isIP(hostname) && !localNames.includes(hostname)) {
     const addresses = await lookup(hostname, { all: true }).catch(() => []);
     if (!addresses.length) return { ok: false as const, error: "LLM host could not be resolved" };
     if (addresses.some(({address}) => isPrivateAddress(address))) {
       return { ok: false as const, error: "LLM host resolves to a private or reserved address" };
     }
+  } else if (isIP(hostname) && isPrivateAddress(hostname) && !localNames.includes(hostname)) {
+    return { ok: false as const, error: "LLM host is a private or reserved address" };
   }
   return { ok: true as const, url };
 }

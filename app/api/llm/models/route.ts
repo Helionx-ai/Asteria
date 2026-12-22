@@ -13,7 +13,7 @@ export async function GET() {
   const url = settings.provider === "ollama" ? `${base}/api/tags` : `${base}/models`;
   try {
     const headers:Record<string,string> = {};
-    if (settings.provider === "openai_compat" && settings.apiKey) headers.authorization = `Bearer ${settings.apiKey}`;
+    if (settings.provider !== "ollama" && settings.apiKey && settings.apiKey !== "[redacted]") headers.authorization = `Bearer ${settings.apiKey}`;
     const response = await fetch(url,{headers,redirect:"error"});
     if (!response.ok) return NextResponse.json({models:[],error:`LLM returned ${response.status}`},{status:502});
     const data = await response.json();

@@ -40,32 +40,24 @@ export default function Home() {
     const controller = new AbortController();
     fetch("/api/characters", { signal: controller.signal })
       .then((response) => {
-        if (!response.ok) throw new Error("Could not load characters");
-        return response.json();
+        if (!response.ok) return response.json().then((body) => Promise.reject(new Error(body.error || "Could not load characters")));
+        return response.json() as Promise<Character[]>;
       })
       .then((data: Character[]) => setCharacters(data))
       .catch((reason) => {
         if (reason instanceof DOMException && reason.name === "AbortError") return;
-        setError("Character library unavailable");
+        setError(reason instanceof Error ? reason.message : "Character library unavailable");
       })
       .finally(() => setLoading(false));
     fetch("/api/chats")
       .then((response) => response.ok ? response.json() : [])
       .then((data: RecentChat[]) => setRecentChats(data.slice(0, 4)))
       .catch(() => setRecentChats([]));
-    checkLlm();
+    void fetch("/api/llm/models")
+      .then((response) => setLlmStatus(response.ok ? "connected" : "offline"))
+      .catch(() => setLlmStatus("offline"));
     return () => controller.abort();
   }, []);
-
-  async function checkLlm() {
-    setLlmStatus("checking");
-    try {
-      const response = await fetch("/api/llm/models");
-      setLlmStatus(response.ok ? "connected" : "offline");
-    } catch {
-      setLlmStatus("offline");
-    }
-  }
 
   async function createCharacter() {
     const name = window.prompt("Character name");
@@ -85,26 +77,57 @@ export default function Home() {
 
   async function importCard(file: File) {
     try {
-      const card = JSON.parse(await file.text());
-      const data = card.data || card;
-      const response = await fetch("/api/characters", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({
-          name: data.name,
-          description: data.description || "",
-          personality: data.personality || "",
-          scenario: data.scenario || "",
-          first_mes: data.first_mes || "",
-          tags: data.tags || [],
-        }),
-      });
-      if (!response.ok) throw new Error();
+      const form = new FormData();
+      form.set("file", file);
+      const response = await fetch("/api/characters/import", { method: "POST", body: form });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Could not import character card");
       const refreshed = await fetch("/api/characters");
       setCharacters(await refreshed.json());
       setError("");
+    } catch (error) {
+      setError(error instanceof Error ? error.message : "Could not import character card");
+    }
+  }
+
+  function risuRealmContentId(input: string) {
+    const value = input.trim();
+    try {
+      const url = new URL(value);
+      const downloadMatch = url.pathname.match(/\/api\/v1\/download\/[^/]+\/([^/?]+)/);
+      if (downloadMatch?.[1]) return decodeURIComponent(downloadMatch[1]);
+      const segments = url.pathname.split("/").filter(Boolean);
+      return decodeURIComponent(segments.at(-1) || "");
     } catch {
-      setError("Could not import character card");
+      return value;
+    }
+  }
+
+  async function importRisuRealmCard() {
+    const input = window.prompt("Paste a RisuRealm character URL or content ID");
+    if (!input?.trim()) return;
+    const id = risuRealmContentId(input);
+    if (!id) {
+      setError("Enter a RisuRealm character URL or content ID.");
+      return;
+    }
+    setError("");
+    try {
+      const downloadUrl = `https://realm.risuai.net/api/v1/download/json-v3/${encodeURIComponent(id)}?cors=true&access_token=guest`;
+      const response = await fetch(downloadUrl);
+      if (!response.ok) {
+        let message = `RisuRealm returned ${response.status}`;
+        try {
+          const detail = await response.json();
+          message = detail.message || detail.error || message;
+        } catch {}
+        throw new Error(message);
+      }
+      const card = await response.json();
+      const file = new File([JSON.stringify(card)], "risurealm-character.json", { type: "application/json" });
+      await importCard(file);
+    } catch (error) {
+      setError(error instanceof Error ? error.message : "Could not import from RisuRealm");
     }
   }
 
@@ -147,12 +170,13 @@ export default function Home() {
         <div className="workspace-actions">
           <button type="button" onClick={createCharacter}><Plus size={16} /> New character</button>
           <button type="button" onClick={() => importRef.current?.click()}><Import size={16} /> Import card</button>
-          <input ref={importRef} hidden type="file" accept=".json,application/json" onChange={(event) => {
+          <button type="button" onClick={() => void importRisuRealmCard()}><Import size={16} /> Import from RisuRealm</button>
+          <input ref={importRef} hidden type="file" accept=".json,.png,image/png,application/json" onChange={(event) => {
             const file = event.target.files?.[0];
             if (file) void importCard(file);
             event.currentTarget.value = "";
           }} />
-          <button type="button" className={`llm-status ${llmStatus}`} onClick={() => void checkLlm()}>
+          <button type="button" className={`llm-status ${llmStatus}`} onClick={() => router.push("/settings")} title="Configure and test LLM connection">
             <Settings size={16} /> LLM {llmStatus}
           </button>
           <button type="button" onClick={() => window.dispatchEvent(new Event("asteria:check-updates"))}>
